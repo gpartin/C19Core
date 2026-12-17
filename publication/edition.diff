@@ -1,0 +1,737 @@
+--- a/LeanPool/C19Core/C19Fourier.lean
++++ b/LeanPool/C19Core/C19Fourier.lean
+@@ -3 +3 @@
+-Released under MIT license as described in the file LICENSE.
++Released under Apache 2.0 license as described in the file LICENSE.
+@@ -6,0 +7,6 @@
++/-
++Adapted from gpartin/LeanDiracDerivation at commit 4235b8fa94d3e362d08a57a2dd18d89496fd3a2f.
++The upstream source is licensed under the MIT License and is used here under
++the permission granted by that license.
++-/
++
+@@ -9,2 +15,2 @@
+-public import C19Core.Area
+-public import C19Core.Geometry
++public import LeanPool.C19Core.ExteriorArea
++public import LeanPool.C19Core.C19Geometry
+@@ -158,0 +165,39 @@
++/-- Contract the C19 phase with one stencil coordinate using the isotropic moment. -/
++theorem c19_linear_axis_moment
++    (momentum : LatticeMomentum) (axis : Fin 3) :
++    ∑ direction : C19Neighbor,
++        c19Weight direction * (c19Coord axis direction : ℝ) *
++          c19PhaseAngle momentum direction =
++      12 * momentum axis := by
++  have hmoment (first second : Fin 3) :
++      (∑ direction : C19Neighbor,
++        c19Weight direction * (c19Coord first direction : ℝ) *
++          (c19Coord second direction : ℝ)) =
++        (c19SecondMoment first second : ℝ) := by
++    simp_rw [c19_weight_is_integer_weight]
++    exact_mod_cast rfl
++  unfold c19PhaseAngle
++  simp_rw [Finset.mul_sum]
++  rw [Finset.sum_comm]
++  calc
++    (∑ x : Fin 3, ∑ direction : C19Neighbor,
++      c19Weight direction * (c19Coord axis direction : ℝ) *
++        (momentum x * (c19Coord x direction : ℝ))) =
++        ∑ x : Fin 3, momentum x *
++          (∑ direction : C19Neighbor,
++            c19Weight direction * (c19Coord axis direction : ℝ) *
++              (c19Coord x direction : ℝ)) := by
++      apply Finset.sum_congr rfl
++      intro x _
++      rw [Finset.mul_sum]
++      apply Finset.sum_congr rfl
++      intro direction _
++      ring
++    _ = ∑ x : Fin 3, momentum x * c19SecondMoment axis x := by
++      apply Finset.sum_congr rfl
++      intro x _
++      rw [hmoment]
++    _ = 12 * momentum axis := by
++      simp [c19_second_moment_isotropic]
++      ring
++
+@@ -164,4 +209,19 @@
+-  unfold c19QuadraticSymbol c19PhaseAngle
+-  simp only [Fin.sum_univ_succ]
+-  simp [c19Weight, c19Coord]
+-  ring
++  symm
++  simp only [pow_two]
++  calc
++    (∑ d : C19Neighbor, c19Weight d * (c19PhaseAngle momentum d * c19PhaseAngle momentum d)) =
++        ∑ d : C19Neighbor, ∑ axis : Fin 3, momentum axis *
++          (c19Weight d * (c19Coord axis d : ℝ) * c19PhaseAngle momentum d) := by
++      apply Finset.sum_congr rfl
++      intro d _
++      rw [show c19Weight d * (c19PhaseAngle momentum d * c19PhaseAngle momentum d) =
++        c19PhaseAngle momentum d * (c19Weight d * c19PhaseAngle momentum d) by ring]
++      nth_rw 1 [c19PhaseAngle]
++      rw [Finset.sum_mul]
++      exact Finset.sum_congr rfl fun axis _ ↦ by ring
++    _ = ∑ axis : Fin 3, momentum axis * (12 * momentum axis) := by
++      rw [Finset.sum_comm]
++      simp only [← Finset.mul_sum, c19_linear_axis_moment]
++    _ = c19QuadraticSymbol momentum := by
++      simp only [Fin.sum_univ_three, c19QuadraticSymbol]
++      ring
+--- a/LeanPool/C19Core/C19Geometry.lean
++++ b/LeanPool/C19Core/C19Geometry.lean
+@@ -3 +3 @@
+-Released under MIT license as described in the file LICENSE.
++Released under Apache 2.0 license as described in the file LICENSE.
+@@ -4,0 +5,6 @@
++-/
++
++/-
++Adapted from gpartin/LeanDiracDerivation at commit 4235b8fa94d3e362d08a57a2dd18d89496fd3a2f.
++The upstream source is licensed under the MIT License and is used here under
++the permission granted by that license.
+@@ -9 +15 @@
+-public import C19Core.Fields
++public import LeanPool.C19Core.Foundation
+--- a/LeanPool/C19Core/Differential.lean
++++ b/LeanPool/C19Core/Differential.lean
+@@ -3 +3 @@
+-Released under MIT license as described in the file LICENSE.
++Released under Apache 2.0 license as described in the file LICENSE.
+@@ -4,0 +5,6 @@
++-/
++
++/-
++Adapted from gpartin/LeanDiracDerivation at commit 4235b8fa94d3e362d08a57a2dd18d89496fd3a2f.
++The upstream source is licensed under the MIT License and is used here under
++the permission granted by that license.
+@@ -9,2 +15,2 @@
+-public import C19Core.Area
+-public import C19Core.Geometry
++public import LeanPool.C19Core.ExteriorArea
++public import LeanPool.C19Core.C19Geometry
+@@ -12,7 +18 @@
+-/-!
+-# Generic first variation of the native two-field action
+-
+-This module derives the directional derivative of the full native potential.
+-It imports only the native action and therefore carries no prepared rays,
+-background, spinor, or downstream Dirac dependency.
+--/
++/-! # Area and density differentials -/
+@@ -194 +193,0 @@
+-
+--- a/LeanPool/C19Core/Dynamics.lean
++++ b/LeanPool/C19Core/Dynamics.lean
+@@ -2 +2,2 @@
+-Copyright (c) 2026 G. D. Partin.
++Copyright (c) 2026 G. D. Partin. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
+@@ -4,0 +6,8 @@
++
++/-
++Adapted from gpartin/LeanGaugeDerivation at commit
++2ce82fd4a2d33f4f4d908b6f029d44d41c8ab724.
++The upstream source is licensed under the MIT License and is used here under
++the permission granted by that license.
++-/
++
+@@ -7 +16,3 @@
+-public import C19Core.Variation
++public import LeanPool.C19Core.SubstrateActionVariation
++
++/-! # Joint coordinate forces and centered update -/
+@@ -12,0 +24 @@
++
+@@ -13,0 +26 @@
++
+@@ -14,0 +28 @@
++
+@@ -34,0 +49,5 @@
++/-- One position - Verlet step for the two fields. -/
++def advance (h : ℝ) (b : E → Bond S) (old now : State S) : State S :=
++  let a := acceleration now b
++  ⟨fun x i => 2 * now.psi x i - old.psi x i + (h : ℂ)^2 * a.psi x i,
++   fun x i => 2 * now.chi x i - old.chi x i + (h : ℂ)^2 * a.chi x i⟩
+--- a/LeanPool/C19Core/ExteriorArea.lean
++++ b/LeanPool/C19Core/ExteriorArea.lean
+@@ -3 +3 @@
+-Released under MIT license as described in the file LICENSE.
++Released under Apache 2.0 license as described in the file LICENSE.
+@@ -4,0 +5,6 @@
++-/
++
++/-
++Adapted from gpartin/LeanDiracDerivation at commit 4235b8fa94d3e362d08a57a2dd18d89496fd3a2f.
++The upstream source is licensed under the MIT License and is used here under
++the permission granted by that license.
+@@ -9 +15 @@
+-public import C19Core.Fields
++public import LeanPool.C19Core.Foundation
+--- a/LeanPool/C19Core/Foundation.lean
++++ b/LeanPool/C19Core/Foundation.lean
+@@ -3 +3 @@
+-Released under MIT license as described in the file LICENSE.
++Released under Apache 2.0 license as described in the file LICENSE.
+@@ -4,0 +5,6 @@
++-/
++
++/-
++Adapted from gpartin/LeanDiracDerivation at commit 4235b8fa94d3e362d08a57a2dd18d89496fd3a2f.
++The upstream source is licensed under the MIT License and is used here under
++the permission granted by that license.
+--- a/LeanPool/C19Core/Incident.lean
++++ b/LeanPool/C19Core/Incident.lean
+@@ -1,2 +1,16 @@
+-import C19Core.Stationarity
+-import C19Core.Compatibility.Infinite
++/-
++Copyright (c) 2026 G. D. Partin. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: G. D. Partin
++-/
++
++/- Adapted from the MIT-licensed gpartin/LeanEinsteinDerivation. -/
++module
++
++public import LeanPool.C19Core.Stationarity
++public import LeanPool.C19Core.OrbitTools
++
++/-! # Native incident energy and site evolution -/
++
++@[expose] public section
++
+@@ -15,0 +30 @@
++/-- The site Euler equation holds on every consecutive triple of layers. -/
+@@ -20 +34,0 @@
+-
+@@ -22,0 +37 @@
++
+@@ -23,0 +39,2 @@
++
++/-- Site of the infinite cubic lattice. -/
+@@ -24,0 +42 @@
++
+--- a/LeanPool/C19Core/OrbitTools.lean
++++ b/LeanPool/C19Core/OrbitTools.lean
+@@ -2 +2,3 @@
+-Copyright (c) 2026 G. D. Partin. Released under the MIT license.
++Copyright (c) 2026 G. D. Partin. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: G. D. Partin
+@@ -4 +6,12 @@
+-import C19Core.Compatibility.VariationalTools
++
++/- Adapted from the MIT-licensed gpartin/LeanEinsteinDerivation. -/
++module
++
++public import LeanPool.C19Core.VariationalTools
++
++/-! # Orbit Tools -/
++
++@[expose] public section
++
++section
++variable {Site : Type}
+@@ -11,0 +25 @@
++/-- Multiply each component of a complex triplet by a complex scalar. -/
+@@ -14,0 +29 @@
++/-- Hermitian inner product, conjugate-linear in its first argument. -/
+@@ -50,0 +66 @@
++/-- Weighted sum of site-minus-neighbor differences of a complex scalar. -/
+@@ -56,0 +73 @@
++/-- Third coordinate vector in the internal triplet. -/
+@@ -131,0 +149 @@
++/-- Native C19 bond weight divided by six. -/
+@@ -133,0 +152 @@
++/-- Positive-sign lattice Laplacian using the normalized C19 weights. -/
+@@ -136,0 +156 @@
++/-- Triple of integer lattice coordinates. -/
+@@ -138,0 +159 @@
++/-- Reciprocal C19 neighbor map on the infinite cubic lattice. -/
+@@ -272,0 +294 @@
++/-- Sitewise variational equation on three layers for a given incident potential. -/
+@@ -371,0 +394 @@
++/-- Contribution of the directed χ bonds to a variation at one site. -/
+@@ -399,0 +423 @@
++/-- Site potential evaluated with trial field values and fixed neighbor data. -/
+@@ -457,2 +481,4 @@
+-  have h := (((((density_line_hasDerivAt c v).fun_mul (density_line_hasDerivAt p u)).div_const 2).fun_add hb).fun_add
+-    (chi_spatial_incident_hasDerivAt infiniteGeometry s.chi i v)).fun_add (((density_line_hasDerivAt p u).pow 2).div_const 4)
++  have h := (((((density_line_hasDerivAt c v).fun_mul (density_line_hasDerivAt p
++    u)).div_const 2).fun_add hb).fun_add
++    (chi_spatial_incident_hasDerivAt infiniteGeometry s.chi i v)).fun_add
++      (((density_line_hasDerivAt p u).pow 2).div_const 4)
+@@ -469 +495,2 @@
+-        (∑ n, c19Weight n*c3RealPair (difference (W (infiniteGeometry.neighbor i n)) (W i)) D)*2/R^2 by
++        (∑ n, c19Weight n*c3RealPair (difference (W (infiniteGeometry.neighbor i n)) (W i))
++          D)*2/R^2 by
+@@ -473 +500,2 @@
+-  change _ + (∑ n, c19Weight n/R^2*(2*c3RealPair (difference (W (infiniteGeometry.neighbor i n)) (W i)) D)) + _ + _ = _
++  change _ + (∑ n, c19Weight n/R^2*(2*c3RealPair (difference (W (infiniteGeometry.neighbor i n))
++    (W i)) D)) + _ + _ = _
+@@ -479,0 +508,2 @@
++end
++
+@@ -487 +517 @@
+-  ⟨fun i => c3ScaleComplex (V2.clockAmplitude (ρ i) h (f i^2+ρ i) n) haloDirection,
++  ⟨fun i => c3ScaleComplex (V2.clockAmplitude (ρ i) h (f i ^ 2 + ρ i) n) haloDirection,
+@@ -498,0 +529 @@
++/-- Squared magnitude of the local χ triplet. -/
+@@ -500,0 +532 @@
++/-- Local magnitude-clock reading normalized by the reference χ magnitude. -/
+@@ -511,0 +544 @@
++/-- Site of the infinite cubic lattice. -/
+@@ -512,0 +546 @@
++/-- Excess population supported on the eight sites of the unit core. -/
+@@ -523,0 +558 @@
++/-- Site of the infinite cubic lattice. -/
+@@ -524,0 +560 @@
++/-- Normalized radial Laplacian of the infinite cubic lattice. -/
+@@ -525,0 +562 @@
++/-- Radial energy as a function of the reference magnitude and the squared field magnitude. -/
+@@ -526,0 +564 @@
++/-- Radial equation combining the lattice Laplacian, local population and restoring term. -/
+@@ -536,0 +575 @@
++/-- Incident site potential including the radial well. -/
+@@ -539,0 +579 @@
++/-- Variational condition for all directions at one site on three successive layers. -/
+@@ -549 +589 @@
+-    (hp : ∀ i, 0 ≤ V2.centeredPhaseRateSq h (f i^2+ρ i)) (m : ℕ) :
++    (hp : ∀ i, 0 ≤ V2.centeredPhaseRateSq h (f i ^ 2 + ρ i)) (m : ℕ) :
+@@ -567 +607,2 @@
+-    funext k; fin_cases k <;> simp [s,q,rotatingLayers,c3ScaleComplex,c3ScaleReal,haloDirection,basis,wedge,c3Zero]
++    funext k; fin_cases k <;> simp [s,q,rotatingLayers,c3ScaleComplex,c3ScaleReal,haloDirection,
++      basis,wedge,c3Zero]
+@@ -573 +614,2 @@
+-        h^2*c3RealPair ray c*(12*radialLaplacian infiniteGeometry f i+(3*(f i^2-R^2)^5/R^8+ρ i-K)*f i) := by
++        h^2*c3RealPair ray c*(12*radialLaplacian infiniteGeometry f i+(3*(f i^2-R^2)^5/R^8+ρ
++          i-K)*f i) := by
+@@ -587 +629,2 @@
+-    have z : c3RealPair (fun _ : Fin 3 => (0:ℂ)) (c3Add (wedge c (s.psi i)) (wedge (s.chi i) p))=0 :=
++    have z : c3RealPair (fun _ : Fin 3 => (0:ℂ)) (c3Add (wedge c (s.psi i)) (wedge (s.chi i)
++      p))=0 :=
+@@ -593 +636 @@
+-    have ap := clock_acceleration_scaled (ρ i) h (f i^2+ρ i) haloDirection (hp i) m
++    have ap := clock_acceleration_scaled (ρ i) h (f i ^ 2 + ρ i) haloDirection (hp i) m
+@@ -596 +639 @@
+-      c3ScaleReal (-(h^2*(f i^2+ρ i))) (s.psi i) at ap
++      c3ScaleReal (-(h^2*(f i ^ 2 + ρ i))) (s.psi i) at ap
+@@ -616 +659 @@
+-    (hp : ∀ i, 0 ≤ V2.centeredPhaseRateSq h (f i^2+ρ i)) (m : ℕ) :
++    (hp : ∀ i, 0 ≤ V2.centeredPhaseRateSq h (f i ^ 2 + ρ i)) (m : ℕ) :
+@@ -624,2 +667,2 @@
+-theorem orbit_readings {h : ℝ} (hh : h≠0) (r ρ : Site → ℝ) (occ : ∀ i, 0≤ρ i)
+-    (hp : ∀ i, 0≤V2.centeredPhaseRateSq h (r i^2+ρ i)) (n : ℕ) (i : Site) :
++theorem orbit_readings {h : ℝ} (hh : h ≠ 0) (r ρ : Site → ℝ) (occ : ∀ i, 0 ≤ ρ i)
++    (hp : ∀ i, 0 ≤ V2.centeredPhaseRateSq h (r i ^ 2 + ρ i)) (n : ℕ) (i : Site) :
+@@ -630 +673 @@
+-      density (difference ((q n).chi i) ((q (n+1)).chi i)))/(2*h^2)=ρ i*(r i^2+ρ i)/2 := by
++      density (difference ((q n).chi i) ((q (n+1)).chi i)))/(2*h^2)=ρ i*(r i ^ 2 + ρ i)/2 := by
+@@ -637,3 +680,5 @@
+-  refine ⟨(density_aligned_complex_scale _ _ unit).trans (infinite_clock_density _ _ _ _ (occ i) (hp i)),fixed n,?_,?_⟩
+-  · funext k; fin_cases k <;> simp [q,rotatingLayers,c3ScaleComplex,c3ScaleReal,haloDirection,basis,wedge,c3Zero]
+-  · have kp := clock_endpoint_density (ρ i) h (r i^2+ρ i) n (occ i) (hp i) haloDirection unit
++  refine ⟨(density_aligned_complex_scale _ _ unit).trans (infinite_clock_density _ _ _ _ (occ i)
++    (hp i)),fixed n,?_,?_⟩
++  · funext k; fin_cases k <;> simp [q,rotatingLayers,c3ScaleComplex,c3ScaleReal,haloDirection,
++      basis,wedge,c3Zero]
++  · have kp := clock_endpoint_density (ρ i) h (r i ^ 2 + ρ i) n (occ i) (hp i) haloDirection unit
+@@ -652,0 +698 @@
++/-- Spatially uniform rotating history parameterized by its χ magnitude ratio. -/
+--- a/LeanPool/C19Core/Reversal.lean
++++ b/LeanPool/C19Core/Reversal.lean
+@@ -2 +2,2 @@
+-Copyright (c) 2026 G. D. Partin.
++Copyright (c) 2026 G. D. Partin. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
+@@ -4,0 +6,8 @@
++
++/-
++Adapted from gpartin/C19Core at commit
++42fa2f292425e150ec916830c7422ad3d5ef5d6b.
++The upstream source is licensed under the MIT License and is used here under
++the permission granted by that license.
++-/
++
+@@ -7 +16,3 @@
+-public import C19Core.Force
++public import LeanPool.C19Core.Dynamics
++
++/-! # Reversibility and uniqueness of the coupled two-layer step -/
+@@ -9,0 +21 @@
++
+@@ -10,0 +23 @@
++
+@@ -12,8 +24,0 @@
+-noncomputable section
+-variable {S E : Type}
+-variable [Fintype S] [Fintype E]
+-/-- One position-Verlet step for the two fields. -/
+-def advance (h : ℝ) (b : E → Bond S) (old now : State S) : State S :=
+-  let a := acceleration now b
+-  ⟨fun x i => 2 * now.psi x i - old.psi x i + (h : ℂ)^2 * a.psi x i,
+-   fun x i => 2 * now.chi x i - old.chi x i + (h : ℂ)^2 * a.chi x i⟩
+@@ -20,0 +26 @@
++variable {S E : Type} [Fintype S] [Fintype E]
+@@ -34 +40 @@
+-end
++
+--- a/LeanPool/C19Core/Stationarity.lean
++++ b/LeanPool/C19Core/Stationarity.lean
+@@ -1 +1,14 @@
+-import C19Core.Compatibility.VariationalTools
++/-
++Copyright (c) 2026 G. D. Partin. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: G. D. Partin
++-/
++
++/- Adapted from the MIT-licensed gpartin/LeanEinsteinDerivation. -/
++module
++
++public import LeanPool.C19Core.VariationalTools
++
++/-! # Equations -/
++
++@[expose] public section
+@@ -27 +40,2 @@
+-        psiEulerLagrangeForce chi0 q (c19Bond g) e - FlatClock.variationDelta g q (purePsiDirection e) ∧
++        psiEulerLagrangeForce chi0 q (c19Bond g) e - FlatClock.variationDelta g q
++          (purePsiDirection e) ∧
+@@ -29 +43,2 @@
+-        chiEulerLagrangeForce chi0 q (c19Bond g) e - FlatClock.variationDelta g q (pureChiDirection e) :=
++        chiEulerLagrangeForce chi0 q (c19Bond g) e - FlatClock.variationDelta g q
++          (pureChiDirection e) :=
+@@ -32,0 +48 @@
++/-- Single-site potential from the radial well and the two field densities. -/
+@@ -35,0 +52 @@
++/-- Directed C19 bond energy from the wedge difference and the χ difference. -/
+--- a/LeanPool/C19Core/SubstrateAction.lean
++++ b/LeanPool/C19Core/SubstrateAction.lean
+@@ -3 +3 @@
+-Released under MIT license as described in the file LICENSE.
++Released under Apache 2.0 license as described in the file LICENSE.
+@@ -6,0 +7,6 @@
++/-
++Adapted from gpartin/LeanDiracDerivation at commit 4235b8fa94d3e362d08a57a2dd18d89496fd3a2f.
++The upstream source is licensed under the MIT License and is used here under
++the permission granted by that license.
++-/
++
+@@ -9,2 +15,2 @@
+-public import C19Core.Area
+-public import C19Core.Geometry
++public import LeanPool.C19Core.ExteriorArea
++public import LeanPool.C19Core.C19Geometry
+@@ -38 +44,4 @@
+-/-- On-site substrate potential combining the sixth-power chi radial well and local psi-chi density terms. -/
++/--
++On-site substrate potential combining the sixth-power chi radial well and local
++psi-chi density terms.
++-/
+@@ -59 +68,4 @@
+-/-- Substrate Lagrangian given by the weighted kinetic energy minus the complete substrate potential. -/
++/--
++Substrate Lagrangian given by the weighted kinetic energy minus the complete
++substrate potential.
++-/
+@@ -65 +77,4 @@
+-/-- Substrate Hamiltonian given by the weighted kinetic energy plus the complete substrate potential. -/
++/--
++Substrate Hamiltonian given by the weighted kinetic energy plus the complete
++substrate potential.
++-/
+@@ -97 +112,4 @@
+-/-- C19 substrate Hamiltonian specialized to chi0 = 19 and the derived equal-grade kinetic weight. -/
++/--
++C19 substrate Hamiltonian specialized to chi0 = 19 and the derived equal-grade
++kinetic weight.
++-/
+--- a/LeanPool/C19Core/SubstrateActionVariation.lean
++++ b/LeanPool/C19Core/SubstrateActionVariation.lean
+@@ -3 +3 @@
+-Released under MIT license as described in the file LICENSE.
++Released under Apache 2.0 license as described in the file LICENSE.
+@@ -6,0 +7,6 @@
++/-
++Adapted from gpartin/LeanDiracDerivation at commit 4235b8fa94d3e362d08a57a2dd18d89496fd3a2f.
++The upstream source is licensed under the MIT License and is used here under
++the permission granted by that license.
++-/
++
+@@ -9,2 +15,2 @@
+-public import C19Core.Action
+-public import C19Core.Differential
++public import LeanPool.C19Core.SubstrateAction
++public import LeanPool.C19Core.Differential
+@@ -188 +194,4 @@
+-/-- Certificate that the stated on-site, spring, and total expressions are the action's analytic first variations. -/
++/--
++Certificate that the stated on-site, spring, and total expressions are the action's
++analytic first variations.
++-/
+--- a/LeanPool/C19Core/V37Substrate.lean
++++ b/LeanPool/C19Core/V37Substrate.lean
+@@ -3 +3 @@
+-Released under MIT license as described in the file LICENSE.
++Released under Apache 2.0 license as described in the file LICENSE.
+@@ -6,4 +6,8 @@
+-import Mathlib.Basic.Complex.Basic
+-import Mathlib.Data.ZMod.Basic
+-import Mathlib.Tactic.FinCases
+-import Mathlib.Tactic.IntervalCases
++
++/- Adapted from the MIT-licensed gpartin/LeanEinsteinDerivation. -/
++module
++
++public import Mathlib.Basic.Complex.Basic
++public import Mathlib.Data.ZMod.Basic
++public import Mathlib.Tactic.FinCases
++public import Mathlib.Tactic.IntervalCases
+@@ -14 +18,9 @@
+-research action. This module uses only Lean and Mathlib. -/
++research action. This module uses only Lean and Mathlib.
++
++The offsets, reverse-direction identity, and periodic geometry originate in
++G. D. Partin's earlier [Dirac geometry formalization][dirac-geometry].
++
++[dirac-geometry]: https://github.com/gpartin/LeanDiracDerivation/blob/9eaf90dfb7cb59f69c519f58d79038bc1b1a5da8/LeanDirac/C19Geometry.lean#L21-L125
++-/
++
++@[expose] public section
+@@ -19,0 +32 @@
++/-- Triplet of complex native field components. -/
+@@ -21,0 +35 @@
++/-- Reference χ magnitude in the V3.7 normalization. -/
+@@ -22,0 +37 @@
++/-- Normalization constant κ of the V3.7 substrate. -/
+@@ -24,0 +40 @@
++/-- Values of the Ψ and χ triplets at every site. -/
+@@ -25,0 +42 @@
++  /-- Matter triplet at each site. -/
+@@ -26,0 +44 @@
++  /-- Substrate triplet at each site. -/
+@@ -28,0 +47 @@
++/-- Time derivatives of the two native triplet fields. -/
+@@ -29,0 +49 @@
++  /-- Time derivative of Ψ at each site. -/
+@@ -30,0 +51 @@
++  /-- Time derivative of χ at each site. -/
+@@ -32,0 +54 @@
++/-- Sum of the squared complex magnitudes of a triplet. -/
+@@ -35,0 +58 @@
++/-- Componentwise second triplet minus first triplet. -/
+@@ -38,0 +62 @@
++/-- The three alternating pairwise minors of two complex triplets. -/
+@@ -43,0 +68 @@
++/-- Index of one of the eighteen noncentral C19 directions. -/
+@@ -45,0 +71 @@
++/-- Signed integer displacement along an axis for a C19 direction. -/
+@@ -63,0 +90 @@
++/-- Weight of a C19 direction, two for faces and one for edges. -/
+@@ -66,0 +94 @@
++/-- Index of the oppositely oriented C19 direction. -/
+@@ -80,0 +109 @@
++/-- Neighbor map with the reverse-direction law for each site and bond. -/
+@@ -81,0 +111 @@
++  /-- Site reached by following the specified directed bond. -/
+@@ -85,0 +116 @@
++/-- Pair consisting of a starting site and a C19 direction. -/
+@@ -87,0 +119 @@
++/-- Cubic lattice coordinates taken modulo the box size. -/
+@@ -89,0 +122 @@
++/-- Neighbor obtained by adding the C19 offset in periodic coordinates. -/
+@@ -100,0 +134 @@
++/-- Reciprocal C19 geometry of a periodic cubic box. -/
+@@ -104,0 +139 @@
++/-- Sum of the quadratic kinetic energies of the two triplet fields. -/
+@@ -107,0 +143 @@
++/-- Sixth power of the displacement in squared χ magnitude, with the V3.7 normalization. -/
+@@ -109,0 +146 @@
++/-- Full V3.7 potential summed over sites and directed C19 bonds. -/
+@@ -118,0 +156 @@
++/-- Kinetic energy minus the V3.7 position energy. -/
+--- a/LeanPool/C19Core/VariationalTools.lean
++++ b/LeanPool/C19Core/VariationalTools.lean
+@@ -2 +2,3 @@
+-Copyright (c) 2026 G. D. Partin. Released under the MIT license.
++Copyright (c) 2026 G. D. Partin. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: G. D. Partin
+@@ -4,7 +6,18 @@
+-import Mathlib.Tactic
+-import Mathlib.Analysis.Complex.Trigonometric
+-import Mathlib.Analysis.InnerProductSpace.PiL2
+-import Mathlib.Order.FixedPoints
+-import Mathlib.Order.CompleteLatticeIntervals
+-import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+-import C19Core.Compatibility.V37
++
++/- Adapted from the MIT-licensed gpartin/LeanEinsteinDerivation. -/
++module
++
++public import Mathlib.Tactic
++public import Mathlib.Analysis.Calculus.Deriv.Pow
++public import Mathlib.Analysis.Complex.Trigonometric
++public import Mathlib.Analysis.InnerProductSpace.PiL2
++public import Mathlib.Order.FixedPoints
++public import Mathlib.Order.CompleteLatticeIntervals
++public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
++public import LeanPool.C19Core.V37Substrate
++
++/-! # Variational Tools -/
++
++@[expose] public section
++
++variable {Site Edge : Type}
+@@ -13 +26,3 @@
+-export LeanEinstein.V37Substrate (C3 chi0 State Velocity density difference C19Neighbor c19Coord c19Weight c19Reverse c19_reverse_coord C19Lattice C19Edge wedge)
++export LeanEinstein.V37Substrate
++  (C3 chi0 State Velocity density difference C19Neighbor c19Coord c19Weight c19Reverse
++   c19_reverse_coord C19Lattice C19Edge wedge)
+@@ -21,0 +37 @@
++/-- A directed pair of sites carrying a real weight. -/
+@@ -22,0 +39 @@
++  /-- Starting site of a directed bond. -/
+@@ -23,0 +41 @@
++  /-- Ending site of a directed bond. -/
+@@ -24,0 +43 @@
++  /-- Coefficient assigned to the directed bond. -/
+@@ -26,0 +46 @@
++/-- Sum of the quadratic kinetic energies of the two triplet fields. -/
+@@ -42,0 +63 @@
++/-- Weighted directed bond determined by a C19 site and direction. -/
+@@ -55,0 +77 @@
++/-- Bond energy from the difference of the endpoint exterior products. -/
+@@ -62,0 +85 @@
++/-- Coordinate unit triplet for an internal component. -/
+@@ -75,0 +99 @@
++/-- Single-site contribution to the potential used in the variation. -/
+@@ -80,0 +105 @@
++/-- Sum of site potentials and exterior-area bond energies. -/
+@@ -85,0 +111 @@
++/-- Specialization of the potential to the bonds of a C19 lattice. -/
+@@ -99,0 +126 @@
++/-- Real derivative predicate used for one-parameter field variations. -/
+@@ -105,0 +133 @@
++/-- Real bilinear pairing underlying variations of the complex triplets. -/
+@@ -108,0 +137 @@
++/-- Componentwise addition of triplets. -/
+@@ -110,0 +140 @@
++/-- Multiply each complex component by a real scalar. -/
+@@ -113,0 +144 @@
++/-- Triplet polynomial with specified constant, linear and quadratic coefficients. -/
+@@ -152,0 +184 @@
++/-- Triplet with all three complex components zero. -/
+@@ -166,0 +199 @@
++/-- Affine line in triplet space through a base point in a given direction. -/
+@@ -169,0 +203 @@
++/-- Vary both fields along their specified affine lines. -/
+@@ -173,0 +208 @@
++/-- Linear coefficient of the onsite exterior product along a state variation. -/
+@@ -178,0 +214 @@
++/-- Quadratic coefficient of the onsite exterior product along a state variation. -/
+@@ -195,0 +232 @@
++/-- Exterior product at the target minus that at the source. -/
+@@ -200,0 +238 @@
++/-- Linear coefficient of the bond exterior-product difference. -/
+@@ -206,0 +245 @@
++/-- Quadratic coefficient of the bond exterior-product difference. -/
+@@ -225,0 +265 @@
++/-- Directional derivative of one exterior-area bond energy. -/
+@@ -250,0 +291 @@
++/-- Directional derivative of the onsite potential. -/
+@@ -292,0 +334 @@
++/-- Total first variation of the site and exterior-area energies. -/
+@@ -317,0 +360 @@
++/-- State variation of the Lagrangian at fixed velocity. -/
+@@ -322,0 +366 @@
++/-- State variation supported in the Ψ field alone. -/
+@@ -326,0 +371 @@
++/-- State variation supported in the χ field alone. -/
+@@ -330,0 +376 @@
++/-- Scalar force pairing for a test variation of Ψ. -/
+@@ -336,0 +383 @@
++/-- Scalar force pairing for a test variation of χ. -/
+@@ -342,0 +390 @@
++/-- Pair the Ψ momentum with a Ψ test velocity. -/
+@@ -346,0 +395 @@
++/-- Pair the χ momentum with a χ test velocity using its kinetic weight. -/
+@@ -350,0 +400 @@
++/-- Affine variation of the two-field velocity. -/
+@@ -355,0 +406 @@
++/-- Velocity perturbation with only a Ψ component. -/
+@@ -359,0 +411 @@
++/-- Velocity perturbation with only a χ component. -/
+@@ -370,0 +423 @@
++/-- Directional derivative of the kinetic energy in velocity space. -/
+@@ -398,0 +452 @@
++/-- Scale a triplet field by the same real number at every site. -/
+@@ -404 +458,4 @@
+-  simp [c3RealPair, c3ScaleReal, Finset.mul_sum]
++  simp only [c3RealPair, c3ScaleReal, star_mul', RCLike.star_def, Complex.conj_ofReal,
++    Complex.mul_re, Complex.ofReal_re, Complex.conj_re, Complex.ofReal_im, Complex.conj_im,
++    mul_neg, zero_mul, neg_zero, sub_zero, Complex.mul_im, add_zero, sub_neg_eq_add,
++    Finset.mul_sum]
+@@ -435,0 +493 @@
++/-- Centered second time difference of three consecutive states. -/
+@@ -454,0 +513 @@
++/-- Two-layer forward difference divided by the timestep. -/
+@@ -460,0 +520 @@
++/-- State perturbation expressed in velocity units by dividing by the timestep. -/
+@@ -482,0 +543 @@
++/-- Single-interval discrete Lagrangian evaluated on its two endpoint states. -/
+@@ -488,0 +550 @@
++/-- Sum of the discrete contributions on two consecutive intervals. -/
+@@ -494,0 +557 @@
++/-- Directional variation of the action with respect to the middle state. -/
+@@ -531 +594,2 @@
+-  · simp [discreteActionFirstVariation, lagrangianStateFirstVariation]
++  · simp only [discreteActionFirstVariation, lagrangianStateFirstVariation, sub_zero,
++      mul_eq_mul_left_iff]
+@@ -534,0 +599 @@
++/-- Pointwise sum of two triplet fields. -/
+@@ -537,0 +603 @@
++/-- Add the Ψ and χ velocities componentwise. -/
+@@ -541,0 +608 @@
++/-- Apply the same real scaling to both velocity fields. -/
+@@ -548 +615,2 @@
+-  simp [c3RealPair, c3ScaleReal, Finset.mul_sum]
++  simp only [c3RealPair, c3ScaleReal, RCLike.star_def, mul_re, ofReal_re, ofReal_im, zero_mul,
++    sub_zero, conj_re, mul_im, add_zero, conj_im, mul_neg, sub_neg_eq_add, Finset.mul_sum]
+@@ -634 +702,2 @@
+-  simp [purePsiVelocity, chiMomentumPair, c3RealPair, c3Zero]
++  simp only [purePsiVelocity, one_div, chiMomentumPair, c3RealPair, c3Zero, star_zero, mul_zero,
++    zero_re, Finset.sum_const_zero, add_zero, inv_neg, mul_eq_mul_left_iff]
+@@ -653 +722,2 @@
+-  simp [pureChiVelocity, psiMomentumPair, c3RealPair, c3Zero]
++  simp only [psiMomentumPair, c3RealPair, pureChiVelocity, one_div, c3Zero, star_zero, mul_zero,
++    zero_re, Finset.sum_const_zero, zero_add, inv_neg, mul_eq_mul_left_iff]
+@@ -675,0 +746 @@
++/-- First variation of the quadratic energy in χ neighbor differences. -/
+@@ -706,0 +778 @@
++/-- Sixth power of the displacement in squared χ magnitude, with the V3.7 normalization. -/
+@@ -708,0 +781 @@
++/-- Weighted C19 sum of squared differences of neighboring χ triplets. -/
+@@ -711,0 +785 @@
++/-- V3.7 onsite energy plus exterior-area and χ neighbor-difference energies. -/
+@@ -713 +787,2 @@
+-  (∑ i, (radialWell R (density (q.chi i))+density (q.chi i)*density (q.psi i)/2+density (q.psi i)^2/4)) +
++  (∑ i, (radialWell R (density (q.chi i))+density (q.chi i)*density (q.psi i)/2
++      +density (q.psi i)^2/4)) +
+@@ -715,0 +791 @@
++/-- Kinetic energy minus the V3.7 position energy. -/
+@@ -732,0 +809 @@
++/-- Change in the state variation due to the χ spatial energy and radial well. -/
+@@ -734 +811,3 @@
+-  chiSpatialKineticVariation g q.chi d.chi - ∑ i, ((density (q.chi i)-chi0^2)-3*(density (q.chi i)-chi0^2)^5/chi0^8)*c3RealPair (q.chi i) (d.chi i)
++  chiSpatialKineticVariation g q.chi d.chi -
++    ∑ i, ((density (q.chi i)-chi0^2)-3*(density (q.chi i)-chi0^2)^5/chi0^8)*
++      c3RealPair (q.chi i) (d.chi i)
+@@ -738 +817 @@
+-theorem positionVariation [Fintype S] (g : C19Lattice S) (q d : State S)  :
++theorem positionVariation [Fintype S] (g : C19Lattice S) (q d : State S) :
+@@ -752,0 +832 @@
++/-- V3.7 action summed over two adjacent time intervals. -/
