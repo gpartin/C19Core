@@ -1,0 +1,50 @@
+# C19Core
+
+A shared Lean foundation for the V3.7 action (Paper 45 v40.5). The root
+import exposes two native complex three-component fields, weighted directed
+bonds, the potential, its real-coordinate first variation and a coupled
+centered time step. It uses only Mathlib as a direct dependency.
+
+## Proof map
+
+| Module | Entry points and scope |
+| --- | --- |
+| Fields, Normalization, Geometry, Area | Native state and velocity, equal kinetic weights, 6 faces and 12 edges, exterior area |
+| Action, Differential, Variation | `LeanDirac.substrate_action` and `LeanDirac.substrate_action_variation` on finite lattices |
+| Force, Step | `LeanGauge.force_derivative`, `advance_reverse` and `advance_unique` for both fields |
+| Stationarity | `LeanEinstein.Stage1.equations_of_motion` for a nonzero timestep and all component directions |
+| Extensions.Incident | Infinite-lattice local potential, its two-endpoint decomposition and free evolution predicate |
+| Extensions.Stencil | Fourier symbol and low-momentum remainder |
+
+The legacy namespaces keep the original APIs usable without importing those
+projects. The separate Compatibility implementation retains the independent
+stationarity proof. Audit.lean compares both finite actions for arbitrary
+states and checks the periodic geometries. Import C19Core.Extensions.Incident
+explicitly for the infinite-lattice formulation. Its legacy helpers are
+isolated from the default import.
+
+The mathematical scope ends at these shared laws. A proof about a particular
+mode, material clock or continuum limit belongs in its own project. Historical
+actions keep their original hypotheses and release revisions.
+
+See [action and equations](FRAMEWORK.md). Depend on a reviewed Git commit
+using a Lake `[[require]]` entry for `C19Core` with
+`git = "https://github.com/gpartin/C19Core.git"` and a full commit as `rev`.
+
+## Reproduce
+
+Install elan and Python 3.10 or later. From the repository root run
+
+```sh
+lake exe cache get
+python verify.py
+```
+
+Lean 4.36.0 and Mathlib revision
+`fc4f59e577feb1a4956671bc04ac18aaaf8cd842` are pinned.
+The verifier builds every local module, checks module coverage and inspects
+compiled declarations for dependencies outside propext, Classical.choice
+and Quot.sound. Older imports can produce module-system style warnings.
+
+[Sources and original license notices](NOTICE.md). The audit is adapted
+from [LeanDirac.EnvironmentAudit](https://github.com/gpartin/LeanDiracDerivation/blob/b8e8807cbb5661446389094e208c5684befb2c74/LeanDirac/EnvironmentAudit.lean).

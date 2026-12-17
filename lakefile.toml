@@ -1,0 +1,10 @@
+name = "C19Core"
+defaultTargets = ["C19Core"]
+
+[[lean_lib]]
+name = "C19Core"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
