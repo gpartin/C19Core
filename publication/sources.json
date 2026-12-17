@@ -1,0 +1,107 @@
+{
+  "project": "C19Core",
+  "repository": "C19Core",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "patch": "4cf7ac9f753a43c3d9d380494f4a69f9a06960703a9ba28b802b8c5018b5f08a",
+  "modules": [
+    {
+      "file": "LeanPool/C19Core/C19Fourier.lean",
+      "source": "C19Core/Extensions/Stencil.lean",
+      "input": "ed3ca8d6674adcc5a8fdf94557a6826d8770679926070842e51cdddd4b185bc8",
+      "output": "eac31563f33e95bb710c29a513908becde382f4c574c4ea4da8b4521e15324ed",
+      "role": "proof"
+    },
+    {
+      "file": "LeanPool/C19Core/C19Geometry.lean",
+      "source": "C19Core/Geometry.lean",
+      "input": "cdc0343bec8085fe7bf2f9287b6ca5869bde9d24e66cd6683beb6b6fa002d5a0",
+      "output": "2beb4e4859bd82150dc64c497497178ddf06f64d518e7d83366cf429e3d197b7",
+      "role": "proof"
+    },
+    {
+      "file": "LeanPool/C19Core/Differential.lean",
+      "source": "C19Core/Differential.lean",
+      "input": "04a5a8ce5fd24e3087218a4ea1023b53ed2597d50c9e02100eb48d803106fbea",
+      "output": "e1503ec149b58c5e68e3107d7ac20187c38d20d9bb9f52a570dffeac80a333cf",
+      "role": "proof"
+    },
+    {
+      "file": "LeanPool/C19Core/Dynamics.lean",
+      "source": "C19Core/Force.lean",
+      "input": "d7543e31344b4cc5b5c3b1fad5982e61b90c5f2f85b03be49fd046d50e9d958c",
+      "output": "4f0c6b6f5d95710f307331098a46e3f5d443adc8a3e6489c37e80326745eccf7",
+      "role": "proof"
+    },
+    {
+      "file": "LeanPool/C19Core/ExteriorArea.lean",
+      "source": "C19Core/Area.lean",
+      "input": "4789d864a32a36e5dd7d3a75f4478ac7b422d70f13d98763c6b957c4af622bf3",
+      "output": "08e449474878bfb459493464d10e082dcb04883ff99753f804f168107284b26b",
+      "role": "proof"
+    },
+    {
+      "file": "LeanPool/C19Core/Foundation.lean",
+      "source": "C19Core/Fields.lean",
+      "input": "8552ba0d1bdc1b73e91f9f491cac2aeaf2c6708cd945b3823eb1f9ac3410e6b0",
+      "output": "293ba93b6fcedfa437fc527675f1ef9d69f596c4c5383213dd96e682fc5885fc",
+      "role": "proof"
+    },
+    {
+      "file": "LeanPool/C19Core/Incident.lean",
+      "source": "C19Core/Extensions/Incident.lean",
+      "input": "0222188ca7b4189da6d896bcfa00b48aea730b1b2598d8b88aba570c80e1c044",
+      "output": "d4c49c5743255f134bbf5dbe9e9bbff96c64b47de22dcfcf73bd3359a2cfd49c",
+      "role": "proof"
+    },
+    {
+      "file": "LeanPool/C19Core/OrbitTools.lean",
+      "source": "C19Core/Compatibility/Infinite.lean",
+      "input": "9703a31fbb48604a9b3f263d09cf6983fb62801efdbfe30eda18bd53621e96e6",
+      "output": "ac1b1674945870ae0b2c2e27006de4b1681e76124ec7b157cbaf654187af30f9",
+      "role": "proof"
+    },
+    {
+      "file": "LeanPool/C19Core/Reversal.lean",
+      "source": "C19Core/Step.lean",
+      "input": "f4cd44186fd13c6b523d8b3cb525a1dbd90667f31fe9716f481717a04beafad4",
+      "output": "24fa35d3ea07c673775648b231ae8fa2bedb6bdaa6483d4811767b978556cde0",
+      "role": "proof"
+    },
+    {
+      "file": "LeanPool/C19Core/Stationarity.lean",
+      "source": "C19Core/Stationarity.lean",
+      "input": "e97a8e8a77770c865698c6552d571d916e1d94abc866f63b09485d22bba3ef74",
+      "output": "6c2e19f5d890a5402c9d8dd59492c146475385adeb5dd8d731c8417e730ce7fc",
+      "role": "proof"
+    },
+    {
+      "file": "LeanPool/C19Core/SubstrateAction.lean",
+      "source": "C19Core/Action.lean",
+      "input": "8bd2d88155a887824982f175998abdc59fac42c7a041bad87bcb193bbf760233",
+      "output": "0228f4be10a154b349b7262324a1a82ec5d24d5c801182d14a764e3e03cc1038",
+      "role": "proof"
+    },
+    {
+      "file": "LeanPool/C19Core/SubstrateActionVariation.lean",
+      "source": "C19Core/Variation.lean",
+      "input": "2911ad7455e83963c603dd47cfe082ddb00a2a7cedb23b76def0ee4e8b8c0885",
+      "output": "2e5920c607d2e530b9aa990cfa78553c83bc9048757e24d5cb4b158e1878ebc4",
+      "role": "proof"
+    },
+    {
+      "file": "LeanPool/C19Core/V37Substrate.lean",
+      "source": "C19Core/Compatibility/V37.lean",
+      "input": "4867edadd217af1c685b66e9ccbb1016a7a6c1e7bc15eec0a6dc5ec0f17890d7",
+      "output": "45626ffd45a1cd44d8b138754ba8839a7db8f55e7a2d8361bfd6d1e9a773f300",
+      "role": "proof"
+    },
+    {
+      "file": "LeanPool/C19Core/VariationalTools.lean",
+      "source": "C19Core/Compatibility/VariationalTools.lean",
+      "input": "13cc94adcdab776989c2205c52f6014b8e0a3060bcc738bbeac42031e3ac3af1",
+      "output": "b6de773097f59e4836eea0aab36f3a607b3c8d3925f3b04a2a883dfe057f5912",
+      "role": "proof"
+    }
+  ]
+}
