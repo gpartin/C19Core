@@ -10,6 +10,7 @@ import C19Core.Action
 import C19Core.Area
 import C19Core.Background
 import C19Core.BackgroundContract
+import C19Core.BondCurrent
 import C19Core.Compatibility.Infinite
 import C19Core.Compatibility.V37
 import C19Core.Compatibility.VariationalTools
@@ -36,6 +37,7 @@ run_cmd do
     "C19Core.Area",
     "C19Core.Background",
     "C19Core.BackgroundContract",
+    "C19Core.BondCurrent",
     "C19Core.Compatibility.Infinite",
     "C19Core.Compatibility.V37",
     "C19Core.Compatibility.VariationalTools",
