@@ -186,10 +186,13 @@ private theorem axis_offset_weights (d : ℤ) (hd : d = 1 ∨ d = -1) :
     exact_mod_cast (show (∑ n : C19Neighbor,
       if c19Coord 0 n = _ then c19IntegerWeight n else 0) = 6 by decide)
 
-theorem axisWave_stencil (N : ℕ) [NeZero N] (i : PeriodicCubicSite N) :
-    spectralRulerForce (periodicC19Geometry N) (axisWave N) i =
-      -(axisStencilRate (axisAngle N) : ℝ) • axisWave N i := by
-  let θ := (axisAngle N : ℂ)
+private theorem periodic_axis_stencil (N : ℕ) [NeZero N]
+    (v : PeriodicCubicSite N → ℂ) (pitch : ℝ)
+    (hv : ∀ i n, v (periodicC19Neighbor N i n) =
+      v i * Complex.exp (Complex.I * (pitch : ℂ) * (c19Coord 0 n : ℤ)))
+    (i : PeriodicCubicSite N) :
+    spectralRulerForce (periodicC19Geometry N) v i = -(axisStencilRate pitch : ℝ) • v i := by
+  let θ := (pitch : ℂ)
   let plus := Complex.exp (Complex.I*θ)-1
   let minus := Complex.exp (-(Complex.I*θ))-1
   have hterm (n : C19Neighbor) :
@@ -221,23 +224,43 @@ theorem axisWave_stencil (N : ℕ) [NeZero N] (i : PeriodicCubicSite N) :
         split <;> simp
       simp_rw [he, ← Finset.sum_mul]
       simpa only [apply_ite, ofReal_zero] using congrArg (fun x : ℂ => x*minus) hm
-  have htrig : 2*(6*plus+6*minus) = -(axisStencilRate (axisAngle N) : ℝ) := by
+  have htrig : 2*(6*plus+6*minus) = -(axisStencilRate pitch : ℝ) := by
     dsimp [plus, minus, θ, axisStencilRate]
     push_cast
     rw [mul_comm Complex.I]
-    rw [show -((axisAngle N : ℂ)*Complex.I) = (-(axisAngle N : ℂ))*Complex.I by ring]
+    rw [show -((pitch : ℂ)*Complex.I) = (-(pitch : ℂ))*Complex.I by ring]
     rw [Complex.cos]
     ring
   unfold spectralRulerForce
-  simp only [periodicC19Geometry, axisWave_neighbor, Complex.real_smul]
+  simp only [periodicC19Geometry, hv, Complex.real_smul]
   calc
-    _ = 2*axisWave N i * (∑ n : C19Neighbor, (c19Weight n : ℂ) *
+    _ = 2*v i * (∑ n : C19Neighbor, (c19Weight n : ℂ) *
         (Complex.exp (Complex.I*θ*(c19Coord 0 n : ℤ))-1)) := by
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun n _ => by dsimp [θ]; push_cast; ring
     _ = _ := by
       simp_rw [hterm]
       rw [hsum, mul_right_comm (2:ℂ), htrig, ofReal_neg]
+
+theorem axisWave_stencil (N : ℕ) [NeZero N] (i : PeriodicCubicSite N) :
+    spectralRulerForce (periodicC19Geometry N) (axisWave N) i =
+      -(axisStencilRate (axisAngle N) : ℝ) • axisWave N i :=
+  periodic_axis_stencil N (axisWave N) (axisAngle N) (axisWave_neighbor N) i
+
+theorem axisWave_power_stencil (N : ℕ) [NeZero N] (m : ℕ) (i : PeriodicCubicSite N) :
+    spectralRulerForce (periodicC19Geometry N) (fun j => axisWave N j ^ m) i =
+      -(axisStencilRate (m*axisAngle N) : ℝ) • axisWave N i ^ m := by
+  apply periodic_axis_stencil
+  intro j n
+  rw [axisWave_neighbor, mul_pow, ← Complex.exp_nat_mul]
+  push_cast
+  ring_nf
+
+theorem axisWave_square_stencil (N : ℕ) [NeZero N] (i : PeriodicCubicSite N) :
+    spectralRulerForce (periodicC19Geometry N) (fun j => axisWave N j ^ 2) i =
+      -(axisStencilRate (2*axisAngle N) : ℝ) • axisWave N i ^ 2 := by
+  simpa using axisWave_power_stencil N 2 i
+
 
 end
 end C19Core.CoarseGraining

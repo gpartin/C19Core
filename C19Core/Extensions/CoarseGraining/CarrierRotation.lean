@@ -84,6 +84,18 @@ def carrierLayer (z : ℂ) (q : State Site) : State Site :=
 @[simp] theorem carrierLayer_chi (z : ℂ) (q : State Site) (i : Site) (j : Fin 3) :
     (carrierLayer z q).chi i j = q.chi i j := rfl
 
+theorem centered_carrier_split (z old now next : ℂ) :
+    z*(next-now) - star z*(now-old) =
+      (z.re:ℂ)*(next-2*now+old) + ((z.im:ℂ)*Complex.I)*(next-old) := by
+  have hp : z = (z.re:ℂ)+(z.im:ℂ)*Complex.I := by
+    apply Complex.ext <;> simp
+  have hm : star z = (z.re:ℂ)-(z.im:ℂ)*Complex.I := by
+    apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im]
+  calc
+    _ = ((z.re:ℂ)+(z.im:ℂ)*Complex.I)*(next-now) -
+        ((z.re:ℂ)-(z.im:ℂ)*Complex.I)*(now-old) := by rw [← hp, ← hm]
+    _ = _ := by ring
+
 /-- Exact rotating-frame equations on consecutive native layers.
 The term with the difference of the carrier phases is retained. -/
 theorem native_carrier_removed_pair [Fintype Site] (g : C19Lattice Site) (h K : ℝ)

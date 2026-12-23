@@ -9,3 +9,8 @@ public import C19Core.Extensions.CoarseGraining.EnergyBalance
 public import C19Core.Extensions.CoarseGraining.LongWaveConvergence
 public import C19Core.Extensions.CoarseGraining.AreaProfiles
 public import C19Core.Extensions.CoarseGraining.OperationalScale
+public import C19Core.Extensions.CoarseGraining.CarrierRotation
+public import C19Core.Extensions.CoarseGraining.TwoChiPhaseLimit
+public import C19Core.Extensions.CoarseGraining.PhaseModulation
+public import C19Core.Extensions.CoarseGraining.AmplitudeTangent
+public import C19Core.Extensions.CoarseGraining.PhasePopulation

@@ -55,6 +55,13 @@ run_cmd do
     "C19Core.Extensions.CoarseGraining.AreaProfiles",
     "C19Core.Extensions.CoarseGraining.OperationalOrbit",
     "C19Core.Extensions.CoarseGraining.OperationalScale",
+    "C19Core.Extensions.CoarseGraining.SlowEnvelope",
+    "C19Core.Extensions.CoarseGraining.CarrierRotation",
+    "C19Core.Extensions.CoarseGraining.TwoChiWave",
+    "C19Core.Extensions.CoarseGraining.TwoChiPhaseLimit",
+    "C19Core.Extensions.CoarseGraining.PhaseModulation",
+    "C19Core.Extensions.CoarseGraining.AmplitudeTangent",
+    "C19Core.Extensions.CoarseGraining.PhasePopulation",
     "C19Core.Extensions.Incident",
     "C19Core.Extensions.Stencil",
     "C19Core.Fields",
@@ -181,6 +188,38 @@ example := matched_periodic_orbit_exists 8 (by decide) 324 0
 #print axioms C19Core.CoarseGraining.clock_rescaling_tradeoff
 #print axioms C19Core.CoarseGraining.slow_clock_area_error
 #print axioms C19Core.CoarseGraining.slow_clock_rest_lower_bound
+
+#check C19Core.CoarseGraining.native_carrier_removed_pair
+#print axioms C19Core.CoarseGraining.native_carrier_removed_pair
+#print axioms C19Core.CoarseGraining.measured_envelope_on_chi_clock
+#print axioms C19Core.CoarseGraining.chi_phase_converges_on_clock
+#print axioms C19Core.CoarseGraining.relative_step_im_formula
+#print axioms C19Core.CoarseGraining.chi_on_area_time
+#check C19Core.CoarseGraining.periodic_twoChi_exact
+#check C19Core.CoarseGraining.periodic_twoChi_slow_phases
+#print axioms C19Core.CoarseGraining.periodic_twoChi_exact
+#print axioms C19Core.CoarseGraining.twoChi_measured_beat
+#print axioms C19Core.CoarseGraining.twoChi_measured_psi_shift
+#print axioms C19Core.CoarseGraining.doubled_ruler_from_chord
+#print axioms C19Core.CoarseGraining.sample_fixed_measured_time
+#print axioms C19Core.CoarseGraining.periodic_twoChi_slow_phases
+#print axioms C19Core.CoarseGraining.twoChi_chi_response_witness
+#print axioms C19Core.CoarseGraining.twoChi_psi_response_positive
+#check C19Core.CoarseGraining.polarized_vector_force
+#check C19Core.CoarseGraining.phase_pair_separates_at_measured_time
+#print axioms C19Core.CoarseGraining.polarized_vector_force
+#print axioms C19Core.CoarseGraining.common_chi_phase_unobserved
+#print axioms C19Core.CoarseGraining.common_chi_phase_ripple_tangent
+#print axioms C19Core.CoarseGraining.twisted_initial_readouts
+#print axioms C19Core.CoarseGraining.phase_closure_witness_histories
+#print axioms C19Core.CoarseGraining.phase_pair_separates_at_measured_time
+#print axioms C19Core.CoarseGraining.phase_only_closure_counterexample
+#check C19Core.CoarseGraining.polarized_native_step_derivative
+#check C19Core.CoarseGraining.three_phase_population_counterexample
+#print axioms C19Core.CoarseGraining.polarized_force_derivative
+#print axioms C19Core.CoarseGraining.polarized_native_step_derivative
+#print axioms C19Core.CoarseGraining.three_phase_population_counterexample
+#print axioms C19Core.CoarseGraining.occupied_local_density_curvature_negative
 end CoarseGrainingChecks
 
 namespace C19Core.Comparison

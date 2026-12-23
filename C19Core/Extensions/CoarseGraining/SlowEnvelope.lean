@@ -198,6 +198,20 @@ theorem envelope_uniform_on_chi_clock (h θ p q s T : ℝ) (n : ℕ)
   gcongr
   linarith
 
+theorem measured_envelope_on_chi_clock {Site : Type} (u : Site → ℂ)
+    (h θ p q s T : ℝ) (n : ℕ) (i : Site)
+    (hh : 0 ≤ h) (hh₁ : h ≤ 1) (hθ : 0 < θ) (hp : 0 ≤ p) (hq : 0 ≤ q)
+    (hs : 0 < s) (hs₁ : s ≤ 19^2)
+    (hband : h^2*rulerRate p q s (axisStencilRate θ) ≤ 1)
+    (ht : (n:ℝ)*h*θ ≤ T) :
+    let state := calibrationHistory u p q s (axisStencilRate θ) h
+    let z₀ := relativePsiPhase (state 0) i
+    ‖relativePsiPhase (state n) i-z₀‖ ≤ (T*θ*(12/19^2)*(19^2/2+38))*‖z₀‖ := by
+  dsimp only
+  rw [calibration_relative_phase, ← sub_one_mul, norm_mul]
+  exact mul_le_mul_of_nonneg_right
+    (envelope_uniform_on_chi_clock h θ p q s T n hh hh₁ hθ hp hq hs hs₁ hband ht) (norm_nonneg _)
+
 /-- The exact sine part of the demodulated step factors through the difference
 of squared rates. This is a genuine Ψ phase observable on the longer clock. -/
 theorem relative_step_im_formula (h A B : ℝ) (hh : h ≠ 0) (ha : 0 ≤ A)
@@ -233,6 +247,93 @@ theorem chi_on_area_time (h θ : ℝ) (hh : 0 < h) (hθ : 0 < θ)
     ‖harmonicPhaseStep h (θ^2)-1‖/(h*θ^2) = 1/θ := by
   rw [slow_chi_clock_chord h θ hh.le hθ.le hk]
   field_simp
+
+theorem chi_phase_step_in_clock_units (h θ : ℝ) (hθ : 0 ≤ θ) :
+    harmonicPhaseStep h (θ^2) = harmonicPhaseStep (h*θ) 1 := by
+  have he : centeredPhaseRateSq h (θ^2) = θ^2*(1-(h*θ)^2/4) := by
+    unfold centeredPhaseRateSq
+    ring
+  apply Complex.ext
+  · simp [harmonicPhaseStep]
+    ring
+  · dsimp [harmonicPhaseStep]
+    rw [he, Real.sqrt_mul (sq_nonneg θ), Real.sqrt_sq hθ]
+    simp [centeredPhaseRateSq, mul_assoc]
+
+private theorem chi_step_vs_exponential (r : ℝ) (h0 : 0 ≤ r) (h1 : r ≤ 1) :
+    ‖harmonicPhaseStep r 1 - Complex.exp ((r:ℂ)*Complex.I)‖ ≤ 2*r^2 := by
+  let v := 1-r^2/4
+  have hr2 : r^2 ≤ r := by nlinarith [mul_nonneg h0 (sub_nonneg.mpr h1)]
+  have hv0 : 0 ≤ v := by dsimp [v]; linarith
+  have hv1 : v ≤ 1 := by dsimp [v]; nlinarith
+  have hsv : Real.sqrt v ≤ 1 := by
+    simpa using Real.sqrt_le_sqrt hv1
+  have hvroot : v ≤ Real.sqrt v := by
+    nlinarith only [Real.sq_sqrt hv0, mul_nonneg (Real.sqrt_nonneg v)
+      (sub_nonneg.mpr hsv)]
+  let x := (r:ℂ)*Complex.I
+  have hxn : ‖x‖ = r := by simp [x, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg h0]
+  have hexp : ‖Complex.exp x-(1+x)‖ ≤ r^2 := by
+    rw [show Complex.exp x-(1+x) = Complex.exp x-1-x by ring]
+    simpa only [hxn] using Complex.norm_exp_sub_one_sub_id_le (hxn.trans_le h1)
+  have hlin : ‖harmonicPhaseStep r 1 - (1+x)‖ ≤ r^2 := by
+    refine (norm_le_abs_re_add_abs_im _).trans ?_
+    change |(1-r^2*1/2)-(1+((r:ℂ)*Complex.I).re)| +
+      |r*Real.sqrt (centeredPhaseRateSq r 1)-(0+((r:ℂ)*Complex.I).im)| ≤ _
+    simp only [mul_one, Complex.mul_re, Complex.mul_im, ofReal_re, ofReal_im, I_re, I_im,
+      mul_zero, sub_zero, zero_add, add_zero, centeredPhaseRateSq, one_mul]
+    change |1-r^2/2-1| + |r*Real.sqrt v-r| ≤ _
+    rw [show 1-r^2/2-1 = -(r^2/2) by ring, abs_neg,
+      abs_of_nonneg (by positivity : 0 ≤ r^2/2),
+      abs_of_nonpos (by nlinarith [mul_nonneg h0 (sub_nonneg.mpr hsv)])]
+    have hc := mul_le_mul_of_nonneg_left hvroot h0
+    dsimp only [v] at hc
+    have hr3 := mul_le_mul_of_nonneg_left hr2 h0
+    change r^2/2 + -(r*Real.sqrt (1-r^2/4)-r) ≤ _
+    nlinarith only [hc, hr3, sq_nonneg r]
+  change ‖harmonicPhaseStep r 1 - Complex.exp x‖ ≤ _
+  rw [show harmonicPhaseStep r 1-Complex.exp x =
+    (harmonicPhaseStep r 1-(1+x))-(Complex.exp x-(1+x)) by ring]
+  exact (norm_sub_le _ _).trans ((add_le_add hlin hexp).trans_eq (by ring))
+
+private theorem unit_phase_powers_close (x y : ℂ) (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) (n : ℕ) :
+    ‖x^n-y^n‖ ≤ (n:ℝ)*‖x-y‖ := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ, pow_succ, show x^n*x-y^n*y = (x^n-y^n)*x + y^n*(x-y) by ring]
+    refine (norm_add_le _ _).trans ?_
+    simp only [norm_mul, hx, norm_pow, hy, one_pow, mul_one, one_mul, Nat.cast_succ, add_mul]
+    exact add_le_add_left ih _
+
+/-- At fixed accumulated χ time the χ clock itself converges to its unit
+phase orbit. Together with the Ψ estimate this certifies the distinct limits. -/
+theorem chi_phase_converges_on_clock (h θ T : ℝ) (n : ℕ)
+    (hh : 0 ≤ h) (hθ : 0 ≤ θ) (hdt : h*θ ≤ 1) (ht : (n:ℝ)*(h*θ) ≤ T) :
+    ‖harmonicPhaseStep h (θ^2)^n - Complex.exp (((n:ℝ)*(h*θ):ℝ)*Complex.I)‖ ≤ 2*T*(h*θ) := by
+  let r := h*θ
+  let x := harmonicPhaseStep r 1
+  let y := Complex.exp ((r:ℂ)*Complex.I)
+  have hr : 0 ≤ r := by positivity
+  have hstable : 0 ≤ centeredPhaseRateSq r 1 := by
+    unfold centeredPhaseRateSq
+    have hs : r^2 ≤ 1 := by nlinarith [mul_nonneg hr (sub_nonneg.mpr hdt)]
+    linarith
+  have hy : ‖y‖ = 1 := by simp [y, Complex.norm_exp_ofReal_mul_I]
+  rw [chi_phase_step_in_clock_units h θ hθ]
+  have hphase : Complex.exp (((n:ℝ)*r:ℝ)*Complex.I) = y^n := by
+    unfold y
+    rw [← Complex.exp_nat_mul]
+    push_cast
+    ring_nf
+  change ‖x^n-Complex.exp (((n:ℝ)*r:ℝ)*Complex.I)‖ ≤ _
+  rw [hphase]
+  calc
+    _ ≤ (n:ℝ)*‖x-y‖ := unit_phase_powers_close x y (harmonicPhaseStep_norm r 1 hstable) hy _
+    _ ≤ (n:ℝ)*(2*r^2) :=
+      mul_le_mul_of_nonneg_left (chi_step_vs_exponential r hr hdt) (Nat.cast_nonneg _)
+    _ = 2*((n:ℝ)*r)*r := by ring
+    _ ≤ _ := by gcongr
 
 end
 end C19Core.CoarseGraining

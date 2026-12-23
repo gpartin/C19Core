@@ -425,6 +425,371 @@ massive branch. Its rest-removal method motivates comparing phase
 steps. Its free scalar hypotheses do not apply to the reciprocal
 occupied V3.7 orbit.
 
+### Carrier removal and the measured outcome
+
+[CarrierRotation](C19Core/Extensions/CoarseGraining/CarrierRotation.lean)
+uses the unit-phase symmetry of the exact native force. If `z` is
+the measured uniform Ψ carrier step, write `Ψₙ = zⁿ Aₙ`.
+Let `F` be the unchanged V3.7 force written on `(A, χ)`.
+The exact two-layer equations in that frame take the form
+
+```text
+z (A_next − A_now) − conj(z) (A_now − A_old)
+    = h² [FΨ(A_now, χ_now) + K₀ A_now]
+χ_next − 2χ_now + χ_old = h² Fχ(A_now, χ_now)
+```
+
+The first row contains a first time difference multiplied by the
+imaginary part of the carrier. Subtracting the carrier frequency
+leaves that term in place. The χ row still includes the reciprocal
+area force. The equations are exact for arbitrary complex input
+layers with the stated carrier transformation.
+
+[SlowEnvelope](C19Core/Extensions/CoarseGraining/SlowEnvelope.lean)
+then tests the exact occupied ruler family rather than assuming
+that an envelope has a regular limit. The Ψ observable is the
+traveling phase multiplied by the conjugate of its reference
+polarization, read from the same evolved layer. If the phase pitch
+is θ and χ has squared rate θ², its measured chord per step is
+`h θ`. At a fixed elapsed χ clock reading `T`, the accumulated
+relative Ψ phase change is bounded by a constant times `Tθ`.
+The bound is uniform even if χ occupation is lowered within the
+chosen family and the native time step stays in the declared band.
+The χ phase itself tends to the unit oscillator on this clock.
+Thus the coherent family gives a frozen leading Ψ envelope and
+an evolving χ phase. It fails the criterion for a jointly evolving
+pair with leading area transport in both rows.
+
+The finite excess of squared rates found previously is consistent
+with this result. The relative phase is the difference of the
+frequencies, which involves dividing that excess by their sum.
+Lean checks the centered counterpart directly from the exact
+unit-circle phase steps. The area-driven Ψ phase accumulates on
+the longer `θ² t` scale. On that scale the same χ reference
+advances at rate `1/θ`. Thus extending the wait repairs the Ψ
+readout while losing a finite χ phase rate in those same units.
+
+### Independent replay and fixed length convention
+
+The [slow-envelope replay](research/slow_envelope_replay.py)
+uses an axis-periodic three-dimensional configuration with
+transverse translation invariance and evolves all native C19
+offsets. The first trial stops at one radian of χ phase.
+The longer trial holds `θ² t ≈ 1`. The traveling χ
+control has both direct χ spring and area forces active.
+
+| Cubes per cycle | Ψ relative phase at one χ radian | Ψ relative phase at longer time | χ phase at longer time |
+| --- | ---: | ---: | ---: |
+| 8 | 0.22276 | 0.28601 | 1.2763 |
+| 16 | 0.11699 | 0.29786 | 2.5464 |
+| 32 | 0.05913 | 0.30108 | 5.0928 |
+| 48 | 0.03950 | 0.30168 | 7.6392 |
+
+In the traveling χ control, the first Ψ readout falls from
+`0.17240` to `0.03696` while the longer-time readout goes
+from `0.22135` to `0.28227`. The largest trajectory
+disagreement with the exact modal solution was below `5e−11`.
+This control is numerical. The Lean phase bounds apply to the
+previously proved uniform-χ family.
+
+In the stipulated length convention one cycle on side (N) spans
+(N) electron-site lengths. This specifies the microscopic unit
+and preserves the measured phase pitch (2π/N). It supplies no
+extra time calibration or SI size. The result rules out the
+tested common scaling for this pair of observables. Closure of
+a more general modulation with different slow variables remains
+an open question.
+
+## Two-wave χ reference
+
+Require both readouts on exact V3.7 histories at a fixed ruler phase and
+fixed elapsed time in wave-defined units. Use two populated orthogonal χ
+polarizations with the same spring dispersion. Test whether their relative
+phase still responds to Ψ. Check the reverse direction by redistributing χ
+between the two waves at fixed total density and comparing matched Ψ runs.
+A symmetric preparation may cancel both χ area loads in the phase comparison.
+The alternative uses counterpropagating χ waves and aligns the Ψ wavevector
+with one of them. The two area products then have different spatial variation.
+The reference must evolve with the full native force. An area-off run may
+diagnose the mechanism but cannot supply a passing history.
+
+At C19Core `c5d82485f2fa01bc00cbea40fa033fe6f7405cb3` with the audited
+local slow-envelope changes, reuse `native_vector_step`, `clock_recurrence`,
+`harmonicPhaseStep_laws`, `axisWave_neighbor` and
+`relative_step_im_formula`. The old `calibration_vector_force` assumes one
+uniform χ component and cannot evolve the new preparation. The LeanLorentz
+packet results use linear sector histories and do not cover reciprocal live
+χ. The dark-energy flat-zoom witness uses a single carrier and does not
+compare two χ polarizations. Public refresh failed DNS. Discovery reviewed
+the last fetched snapshot and the local sources.
+
+### Exact histories and limit
+
+The two χ waves use orthogonal polarizations with the same absolute pitch.
+The χ reference travels opposite to the Ψ wave and the χ probe moves with
+it. The reference's exterior-area product is spatially uniform. The probe's
+product has twice the pitch and the native C19 stencil acts on it. Both χ
+components have the same nonzero direct spring shift. The field evolution
+is computed before the phase products are read, with no additional source
+or term in either governing equation.
+
+Write `p` for the Ψ density, `b` for the χ probe density, `s` for the
+total χ density, `L` for the one-pitch stencil rate, and `D` for the
+two-pitch rate. The three exact squared rates are
+
+```text
+KΨ = p + s + b D / 361
+Kref = p + well(s) + L
+Kprobe = Kref + p D / 361
+```
+
+`periodic_twoChi_exact` proves all three histories solve the full centered
+V3.7 update on a periodic cubic lattice. In the χ beat, the common well and
+spring shifts cancel as a baseline. The nonzero split is due to the area
+interaction. For the reverse response compare Ψ at a common ruler point
+on two exact histories with the same `p` and `s` and different probe
+occupations `b` and `b'`. Both histories have the same live χ reference
+rate and share the same Ψ baseline. The paired readout removes that baseline.
+
+The normalized one-step reference chord is `h √Kref`. Using the same
+history, the doubled-pitch relative χ phase at neighboring sites supplies
+the ruler chord. Its square times 12 is `D`. The slow measured tick is
+`D h √Kref`, so fixed elapsed slow time includes more χ rotations as the
+resolution increases. `sample_fixed_measured_time` proves that rounding to
+native steps can realize each nonnegative limiting elapsed time.
+
+The limiting normalized phase factors are `exp(i τ ωχ)` and
+`exp(i τ ωΨ)`, with
+
+```text
+K = p + well(s)
+ωχ = (p/361) / [2 K sqrt(1 - h² K/4)]
+ωΨ = ((b' - b)/361) / [2 sqrt(p+s) sqrt(1-h²(p+s)/4) sqrt(K)]
+```
+
+`periodic_twoChi_slow_phases` proves convergence of the accumulated phases.
+The Ψ coefficient is strictly positive when the probe occupation increases.
+For `s=256` and `h=1/64`, Lean proves the χ coefficient strictly decreases
+when `p` changes from 4 to 6, including the change in the reference clock.
+This is a reciprocal phase response. The densities are conserved within
+these phase histories, so it gives no claim about energy exchange or closure
+for arbitrary slow spatial modulation.
+
+### Replay and scope
+
+The initially tried co-propagating χ preparation with uniform Ψ gave the
+same area shift to both χ waves. Its χ beat was `5.3e-16` radians in the
+centered replay with both area forces active. Counterpropagating the reference
+removed this common shift and passed both phase-response tests.
+
+| Cubes per basic cycle | Ψ shift per slow unit | χ beat per slow unit | χ shift per slow unit |
+| ---: | ---: | ---: | ---: |
+| 24 | 0.0034556 | 0.0021540 | −0.0003380 |
+| 48 | 0.0039658 | 0.0028367 | −0.0007349 |
+| 96 | 0.0041335 | 0.0030823 | −0.0008939 |
+| Limit | 0.0041943 | 0.0031740 | −0.0009551 |
+
+[Replay script](research/two_chi_wave_replay.py). The largest difference
+from the exact forward orbit was below `5e-13`. Ψ uses probe densities 64
+and 128 at fixed total χ density 256. The χ comparison uses Ψ densities
+4 and 6 at fixed total χ density 256 with the same χ split. These are
+initial data for exact V3.7, with independent temporal phases dictated by
+the native force.
+
+The fixed spatial chart is the phase-defined ruler. One cube per electron
+counts how many electron sites span a ruler wavelength. If the electron
+site length is held fixed, the same sequence is a long-wavelength limit
+in those units. An independently calibrated fixed physical length and
+nonlinear stability remain open.
+
+Framework lock SHA-256 `aa0c54a4adb7a4cc34732a7f4ed6f0c84dc24c1792cdfc629b66cb1da963bc76`.
+Framework specification SHA-256 `57b5efb0c7a2121d3c7c0f8bdf1db5f8d5d82b0e47b166c90dded42c4a61cb33`.
+
+## Phase closure with nonuniform carriers
+
+The target is a first-order evolution in the two measured slow phases
+alone. Derive the exact scalar rows on the polarized sector before
+testing that reduction. In the closure test keep the initial densities,
+Ψ phase, relative χ phase and phase ruler fixed. Vary the shared
+spatial phase of the two χ waves without changing either governing
+equation. Compare native Ψ evolution at the same elapsed slow time.
+A different limiting phase rules out that first-order reduction.
+An independent phase-only ripple replay tests whether local evolution
+is sensitive to that same omitted variable.
+
+At C19Core base `c5d82485f2fa01bc00cbea40fa033fe6f7405cb3` plus the
+audited working-tree two-wave modules, reuse `native_vector_step`,
+`periodic_twoChi_exact`, `periodic_axis_stencil`,
+`measured_relative_rate_limit`, and `relative_phase_at_measured_time`.
+The existing coherent proof fixes the shared spatial χ phase. It cannot
+establish closure against variations of that phase. LeanLorentz's
+`opposite_native_centered_phase` uses a decoupled linear branch. The
+LeanDarkEnergy flat-zoom force specializes to a single carrier. Neither
+provides the shared-phase perturbation of the reciprocal three-mode sector.
+Public refresh failed DNS. The last fetched snapshot and local sources
+were reviewed. The pass criteria concern this readout and ruler chart.
+They do not imply general nonlinear stability or an SI calibration.
+
+### Exact sector and closure test
+
+For arbitrary spatial profiles let `a` carry Ψ, and `b` and `c` carry the
+orthogonal χ probe and reference. The C19 operator Δ includes all native
+directed weights. The exact restriction of the V3.7 force is
+
+```text
+F_a = -(p+s) a + [conj(b) Δ(ba) + conj(c) Δ(ca)]/361
+F_b = -(p+well(s)) b + Δb + conj(a) Δ(ba)/361
+F_c = -(p+well(s)) c + Δc + conj(a) Δ(ca)/361
+p = |a|²
+s = |b|²+|c|²
+```
+
+The phase pair consists of Ψ and the phase of `b conj(c)`. Multiplying
+both χ components by the same unit phase at each site leaves that pair
+and all launch densities unchanged. The change in the Ψ force depends
+on `conj(v_i) v_j - 1` across each native bond, where `v` is the common
+phase multiplier. A spatially constant multiplier drops out. A ripple
+in the common phase contributes at first order through its difference
+across neighboring sites. Lean checks this differentiation at zero
+ripple amplitude. The additional datum is a common χ phase difference
+across cubes already present in the two native waves.
+
+The exact fixed-scale test multiplies the χ probe and reference by one
+periodic winding, keeping Ψ and their beat spatially identical at launch.
+The products `ba` and `ca` change from pitches `(2θ, 0)` to
+`(3θ, θ)`. Both histories obey the native centered update. The ruler is
+the unchanged launch χ beat. The matched runs use the original live
+reference chord times the squared ruler chord as their time unit.
+The observed Ψ phase comparison converges to
+`exp(i τ ωtwist)`, where
+
+```text
+K = p + well(b+c)
+A = p + b + c
+ωtwist = [(5b+c)/(4·361)] / [2 sqrt(A) sqrt(1-h²A/4) sqrt(K)]
+```
+
+The positive rate means that identical initial phase readings and
+populations do not determine the future readout. The
+`phase_only_closure_counterexample` theorem puts both exact histories,
+their identical launch observations and a finite measured time at
+which the normalized Ψ phases are opposite into one statement. The
+conclusion concerns autonomous first-order evolution
+from these two initial readings. A history-based description or a
+different reduced state remains possible.
+
+### Replay
+
+The replay prepares small sinusoidal shifts of Ψ, the χ beat and the
+common χ phase, with identical launch magnitudes in both time layers.
+It advances exact V3.7 at both signs of the ripple and halves the
+amplitude to check the first-order comparison. It records the companion
+phase and the magnitude changes at fixed reference time. The test
+detects both cross-responses and amplitude changes. The sampled
+amplitude responses vary with resolution, so they do not establish
+which densities survive at leading order.
+
+For the spatial test, a second launch is supported within phase distance
+π/3 and the receiver is a quarter of a basic cycle away. It detects
+both cross-responses outside the launch region. The receiver values
+still change substantially from 96 through 192 cubes per basic cycle
+and the separate amplitude-halving runs agree. This is finite-grid
+transport evidence. A converged propagation law for localized ripples
+remains open.
+
+The separate coherent winding replay gives normalized Ψ rates
+`0.0067322`, `0.0078798` and `0.0082534` at 24, 48 and 96 cubes per
+basic cycle. The Lean limit formula gives `0.0083887` for the same
+preparation. [Replay script](research/phase_modulation_replay.py).
+
+The proposed reduced state now needs at least the shared χ phase
+differences or an equivalent native readout. Closure of a larger
+continuum system with general amplitude modulation remains open.
+
+## Three phase readings and amplitude response
+
+Test the stronger readout containing all three component phases at launch.
+Keep the two χ modes on the same occupied ruler and reference history in
+phase, and hold total χ density and Ψ population fixed. Change only the
+χ population split. Check whether the lost information changes a measured
+phase at fixed elapsed ruler time after refinement. Derive the full
+first variation on the polarized sector and compare it to centered
+nonlinear ripple replays at the same receiver and measured elapsed time.
+A valid continuum forecast must separately show refinement of that
+receiver measurement. Accuracy of the linearization at each finite grid
+does not imply continuum convergence.
+
+At C19Core `c5d82485f2fa01bc00cbea40fa033fe6f7405cb3` with the audited
+working-tree phase modules, reuse `polarized_vector_force`,
+`native_vector_step`, `periodic_twoChi_exact`,
+`periodic_twoChi_slow_phases`, and `sample_fixed_measured_time`.
+`common_chi_phase_ripple_tangent` differentiates one row in a special
+direction. It cannot close amplitude and phase variations jointly. The
+LeanDirac `periodic_full_native_tangent_generator_intertwines` result
+is for the uniform free transverse sector. Its background and force
+do not cover the occupied nonlinear three-mode orbit. GitHub DNS
+prevented public refresh. The local discovery and its last cached
+public snapshot were consulted.
+
+### Exact tangent and amplitude counterexample
+
+The three polarized complex fields have six real components. At each
+site set `p=|a|²`, `s=|b|²+|c|²` and let δ denote a first variation.
+The derivative of each population is twice the real part of the field
+conjugate times its variation. The two area products vary as
+`δ(ba)=δb a+b δa` and `δ(ca)=δc a+c δa`. The derivative of the χ
+well multiplier is `15 (s−361)^4/19^8`. In each transported product,
+both the exterior-area channel and the conjugate receiver are
+differentiated. The direct χ spring also acts on its variation.
+`polarized_native_step_derivative` proves the first variation of all
+three outputs of the actual centered V3.7 step. This includes the
+old-layer and current-layer terms and applies to arbitrary differentiable
+perturbations of both polarized layers.
+
+`three_phase_population_counterexample` certifies two exact periodic
+histories with `p=4`, total χ population 256 and the two splits
+`(64,192)` and `(128,128)`. All three launch phases are identical.
+Both χ phase histories agree at every native sample, so the shared
+reference clock and χ beat phase ruler agree. The two χ population
+splits stay distinct. The Ψ phase shifts on a fixed measured interval
+as the grid is refined. The theorem picks an elapsed time at which the
+normalized Ψ phases are opposite in the limit. Thus at least one
+independent χ occupation, for example the probe fraction of the total,
+is required in addition to the three phase readings. The theorem does
+not establish that tracking just that occupation closes the system.
+
+### Localized linear forecast and resolution check
+
+[Replay](research/amplitude_tangent_replay.py) compares the derivative
+recurrence to two-sided full nonlinear phase-ripple launches, with fixed
+ruler position and the original measured elapsed time. The direct
+time-domain recurrence and its independent co-rotating Fourier
+evaluation gave receiver differences below `4e-10` through 192 cubes
+per basic cycle. The nonlinear comparison agreed to within `3e-7` in
+the normalized tangent readout through that range. The receiver
+signals themselves varied with resolution. At 288 cubes the nonlinear
+comparison left this accuracy range even though both tangent
+evaluations still agreed to within `4e-8`.
+
+The numerical Fourier matrices of the native tangent have growing
+multipliers. The largest is about `1.01099` per native step over the
+fine grids. The number of native updates per fixed slow unit grows
+approximately as the square of the cubes per cycle. At 384 cubes,
+the strongest computed exponential growth is about `41.18` in log
+gain per slow unit. The first nonzero spatial mode also grows faster
+in these units, from `0.088` at 48 cubes to `0.727` at 384. Lean
+proves a negative direction in the onsite density curvature at the
+same occupied density. That curvature result is separate from the
+numerical spectral screen.
+
+A diagnostic uses one ruler chord in the time normalization where the
+longer clock uses its square. This keeps the first mode's log gain per
+shorter unit near 0.082 on the finer grids and restores the
+finite-grid linearization comparison. It changes the elapsed native
+time covered by the test. The localized slow-time propagation law
+and the continuum stability or convergence of a larger reduced
+system remain open.
+
 **Red-team findings.** The earlier native-time convergence estimate
 cannot itself hold the operational ruler fixed. The obstruction here
 comes from the exact spatial dispersion and the shared local Ψ
