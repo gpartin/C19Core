@@ -15,6 +15,7 @@ centered time step. It uses only Mathlib as a direct dependency.
 | Stationarity | `LeanEinstein.Stage1.equations_of_motion` for a nonzero timestep and all component directions |
 | Extensions.Incident | Infinite-lattice local potential, its two-endpoint decomposition and free evolution predicate |
 | Extensions.Stencil | Fourier symbol and low-momentum remainder |
+| Extensions.InfiniteDynamics | Shared unrestricted two-field gradients, unique centered step and Cauchy history; weighted-stencil equivariance (LeanPool #1497) |
 | Extensions.CoarseGraining | Exact block evolution, V3.7 long-wave convergence with active area, and occupied amplitude and phase dynamics |
 
 The legacy namespaces keep the original APIs usable without importing those
