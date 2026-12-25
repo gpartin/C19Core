@@ -5,6 +5,14 @@ import exposes two native complex three-component fields, weighted directed
 bonds, the potential, its real-coordinate first variation and a coupled
 centered time step. It uses only Mathlib as a direct dependency.
 
+## Research preprint
+
+[C19Core: Variational Dynamics, Conservation, and Controlled Long-Wave Approximation for a Reciprocal Two-Field Lattice](paper/C19Core-paper.pdf) (December 25, 2026; [LaTeX source](paper/C19Core-paper.tex)).
+The manuscript describes the native shared action, exact phase-charge balance and conditional full-vector long-wave error estimate at source commit
+`64cb9438989a54ba816eacbd1bc32e75e29d9a39`.
+It is a research preprint, published on Zenodo: [10.5281/zenodo.25642150](https://doi.org/10.5281/zenodo.25642150). The paper is [CC BY-NC-ND 4.0](paper/LICENSE.md);
+the repository code remains under its applicable MIT license and notices.
+
 ## Proof map
 
 | Module | Entry points and scope |
@@ -57,3 +65,4 @@ and Quot.sound. Older imports can produce module-system style warnings.
 
 [Sources and original license notices](NOTICE.md). The audit is adapted
 from [LeanDirac.EnvironmentAudit](https://github.com/gpartin/LeanDiracDerivation/blob/b8e8807cbb5661446389094e208c5684befb2c74/LeanDirac/EnvironmentAudit.lean).
+

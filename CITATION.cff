@@ -10,3 +10,15 @@ repository-code: "https://github.com/gpartin/C19Core"
 keywords:
   - "Lean 4"
   - "formal verification"
+preferred-citation:
+  type: article
+  title: "C19Core: Variational Dynamics, Conservation, and Controlled Long-Wave Approximation for a Reciprocal Two-Field Lattice"
+  authors:
+    - family-names: "Partin"
+      given-names: "Greg D."
+      orcid: "https://orcid.org/0009-0004-0327-6528"
+  year: 2026
+  month: 12
+  doi: "10.5281/zenodo.25642150"
+  url: "https://doi.org/10.5281/zenodo.25642150"
+
