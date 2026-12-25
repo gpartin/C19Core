@@ -17,6 +17,7 @@ import C19Core.Extensions.Stencil
 import C19Core.Fields
 import C19Core.Force
 import C19Core.Geometry
+import C19Core.MatterCharge
 import C19Core.Normalization
 import C19Core.Stationarity
 import C19Core.Step
@@ -40,6 +41,7 @@ run_cmd do
     "C19Core.Fields",
     "C19Core.Force",
     "C19Core.Geometry",
+    "C19Core.MatterCharge",
     "C19Core.Normalization",
     "C19Core.Stationarity",
     "C19Core.Step",
@@ -73,6 +75,8 @@ run_cmd do
 #print axioms LeanGauge.force_derivative
 #print axioms LeanGauge.advance_reverse
 #print axioms LeanGauge.advance_unique
+#print axioms LeanGauge.Matter.continuity
+#print axioms LeanGauge.Matter.total_charge
 #print axioms LeanEinstein.Stage1.equations_of_motion
 #print axioms LeanEinstein.Stage1.incident_is_native
 
