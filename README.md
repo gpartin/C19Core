@@ -12,6 +12,7 @@ centered time step. It uses only Mathlib as a direct dependency.
 | Fields, Normalization, Geometry, Area | Native state and velocity, equal kinetic weights, 6 faces and 12 edges, exterior area |
 | Action, Differential, Variation | `LeanDirac.substrate_action` and `LeanDirac.substrate_action_variation` on finite lattices |
 | Force, Step | `LeanGauge.force_derivative`, `advance_reverse` and `advance_unique` for both fields |
+| MatterCharge | Exact finite-site Ψ phase-charge continuity and total conservation for the full live-χ centered step; this is signed native phase charge, not an identification with electric charge |
 | Stationarity | `LeanEinstein.Stage1.equations_of_motion` for a nonzero timestep and all component directions |
 | Extensions.Incident | Infinite-lattice local potential, its two-endpoint decomposition and free evolution predicate |
 | Extensions.Stencil | Fourier symbol and low-momentum remainder |
