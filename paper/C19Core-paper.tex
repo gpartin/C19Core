@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\usepackage{booktabs}
+\title{C19Core: Variational Dynamics, Conservation, and Controlled Long-Wave Approximation for a Reciprocal Two-Field Lattice}
+\author{Greg D. Partin\\Emergent Physics Lab\\\href{https://orcid.org/0009-0004-0327-6528}{ORCID 0009-0004-0327-6528}}
+\date{December 25, 2026}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\pp}{\Psi}
+\newcommand{\cc}{\chi}
+\newcommand{\LP}{\mathcal{L}_{19}}
+\begin{document}
+\maketitle
+\begin{abstract}
+C19Core is a reusable Lean 4 formalization of a prescribed reciprocal action on a cubic lattice carrying two complex three-component fields. The common library proves the first variation of the action, the equivalence of discrete stationarity and its centered update, exact step uniqueness and reversibility, and native matter phase-charge continuity. It also proves second-moment isotropy of the weighted stencil, a quantitative low-momentum Fourier remainder, and a conditional finite-native-time approximation of the full nonlinear vector update that retains the exterior-area interaction. These developments provide a common foundation for dependent lattice derivations without presuming their particular backgrounds or physical observations. We distinguish accepted LeanPool components from later owner-repository additions and state the hypotheses and limits of the convergence certificate. The results concern mathematics of the specified action, not experimental confirmation or the identification of a physical continuum limit.
+\end{abstract}
+
+\section{Motivation and reproducible scope}
+A family of formal lattice calculations should reuse its action, variation, and update rather than maintain inconsistent copies. C19Core isolates these constructions in a library that depends directly only on Mathlib; dependent projects can import the same definitions and theorem statements. Legacy namespaces preserve compatibility with existing proofs. The source examined here is the public C19Core repository at immutable commit \texttt{64cb9438989a54ba816eacbd1bc32e75e29d9a39} \cite{core}. The earlier shared Core development at \texttt{256162ba4119650411258c4776638458ad21a481} was included in merged LeanPool pull request \#1396 under the lattice-Dirac project \cite{pool1396}. The consolidated update \#1520, which ports a standalone Core and synchronizes downstream modules, was open on the manuscript date \cite{pool1520}; this paper does not imply acceptance of that update or of all subsequent owner-repository theorems.
+
+The results are conditional on the stated V3.7 action (Paper 45 v40.5). We use model units and native coordinates throughout; the mathematical mesh used in the approximation is not an independently measured physical length.
+
+\section{Native fields and reciprocal action}
+Let $I$ be a finite periodic cubic site set; at each site $i$ take $\pp_i,\cc_i\in\C^3$. A reciprocal C19 lattice has six face offsets of weight 2 and twelve edge offsets of weight 1. Its 18 directed bonds per site include both orientations of each undirected bond. Write $w_n$ for the weight at offset $n$, $\rho_{\pp,i}=\norm{\pp_i}^2$, $\rho_{\cc,i}=\norm{\cc_i}^2$, and $W_i=\cc_i\times\pp_i$; the cross product is the complex bilinear exterior-area map in its oriented three-coordinate basis. Conventions are $\chi_0=19$, $B=1$, $\kappa=19$.
+
+The declared action is $L=T-U$, with
+\begin{align}
+T&=\frac12\sum_{i\in I}(\norm{\dot\pp_i}^2+\norm{\dot\cc_i}^2),\\
+U&=\sum_i\left[
+\frac{(\rho_{\cc,i}-19^2)^6}{4\,19^8}+
+\frac12\rho_{\cc,i}\rho_{\pp,i}+
+\frac14\rho_{\pp,i}^2\right]\\
+&\quad+\sum_{i,n}\frac{w_n}{2\,19^2}\norm{W_{i+n}-W_i}^2
++\sum_{i,n}\frac{w_n}{2}\norm{\cc_{i+n}-\cc_i}^2.\nonumber
+\end{align}
+For reciprocal directed enumeration, let $G_i=\sum_n w_n(W_i-W_{i+n})$ and $H_i=\sum_nw_n(\cc_i-\cc_{i+n})$. Real-coordinate differentiation of $U$ yields
+\begin{align}
+\ddot\pp_i&=-(\rho_{\pp,i}+\rho_{\cc,i})\pp_i
+-\frac{2}{19^2}(G_i\times\overline{\cc_i}),\\
+\ddot\cc_i&=-\left[\rho_{\pp,i}
++\frac{3(\rho_{\cc,i}-19^2)^5}{19^8}\right]\cc_i
+-\frac{2}{19^2}(\overline{\pp_i}\times G_i)-2H_i.
+\end{align}
+The cross-product orientation here agrees with the signed permutation of the native exterior-area coordinates in \texttt{FRAMEWORK.md}. Each directed pair contributes twice to the force; with a different enumeration the potential coefficients must be adjusted accordingly. The area term couples both vector fields, and the direct $\cc$ spring is a conservative spatial term, not dissipation.
+
+\section{Variation, stationarity, and exact time step}
+Theorems \texttt{LeanDirac.substrate\_action} and \texttt{LeanDirac.substrate\_action\_variation} identify the native finite action and its real-coordinate variation. A component probe extracts the force from the same potential: \texttt{LeanGauge.force\_derivative}. The centered update for the joint layer $q=(\pp,\cc)$ is
+\begin{equation}
+q^{m+1}=2q^m-q^{m-1}+h^2a(q^m),\qquad a(q)=-\nabla_{\R}U(q).
+\end{equation}
+Both rows use the same current layer. The proof \texttt{LeanEinstein.Stage1.equations\_of\_motion} establishes equivalence between stationarity of the two-step discrete action with respect to all component directions at the middle layer and its native equations, for $h\ne0$. This direction is significant: the update is derived from the prescribed action rather than supplied as a separate evolution law.
+
+Writing $\operatorname{advance}_h(p,q)=2q-p+h^2a(q)$, one obtains $\operatorname{advance}_h(\operatorname{advance}_h(p,q),q)=p$ by cancellation. Lean checks the corresponding \texttt{advance\_reverse} and \texttt{advance\_unique} identities. The unrestricted infinite-lattice formulation uses local incident potentials instead of an infinite total action; \texttt{gradient}, \texttt{next\_step}, \texttt{unique\_step} and \texttt{unique\_run} in \texttt{Extensions/InfiniteDynamics.lean} show that a two-layer Cauchy history determines the subsequent native history with explicit local component gradients. No assertion about global finite-energy existence in physical continuum time is needed for these algebraic results.
+
+\section{Conservation and boundary flux}
+For $h\ne0$ the signed native matter phase charge on the time link from layer $s$ to layer $t$ at site $i$ is
+\begin{equation}
+Q_h(s,t;i)=h^{-1}\sum_{j=1}^{3}
+\operatorname{Im}(\overline{s_{\pp,j}(i)}\,t_{\pp,j}(i)).
+\end{equation}
+For a directed bond $e$ between sites $x$ and $y$, define
+\begin{equation}
+J_s(e)=-\frac{w_e}{19^2}\sum_j\operatorname{Im}
+(\overline{W_j(x)}W_j(y)),\qquad
+D_s(i)=\sum_e(\mathbf1_{i=x}-\mathbf1_{i=y})J_s(e).
+\end{equation}
+This convention sums both action orientations; it is a signed model quantity. In \texttt{MatterCharge.lean}, the local phase variation gives the bond factor $(\alpha_x-\alpha_y)J_s(e)$ for real site-dependent phase direction $\alpha$. It yields a torque identity $\sum_j\operatorname{Im}(\overline{s_{\pp,j}}a_{\pp,j}(s))=-D_s(i)$. Substitution of the centered step then gives the exact local balance
+\begin{equation}
+\frac{Q_h(s,t;i)-Q_h(p,s;i)}h+D_s(i)=0,\qquad
+t=\operatorname{advance}_h(p,s).
+\end{equation}
+Summing over finite sites cancels the two endpoints of every directed contribution, yielding total phase-charge conservation. These are the declarations \texttt{LeanGauge.Matter.continuity} and \texttt{LeanGauge.Matter.total\_charge}. They do not identify signed native phase charge with measured electric charge.
+
+The coarse-graining energy module also proves a directional derivative of region energy equal to minus its outward power, using native acceleration and sharing bond energy between endpoints. Its centered discrete energy balance includes an explicit work-defect term. Thus the continuous-time Hamiltonian derivative and exact discrete phase conservation must not be conflated with exact finite-step conservation of the ordinary Hamiltonian.
+
+\section{Stencil isotropy and spatial error}
+The offsets satisfy
+\begin{equation}
+\sum_n w_n=24,\qquad \sum_n w_n n_a=0,\qquad
+\sum_nw_n n_an_b=12\delta_{ab}.
+\end{equation}
+For example the two faces normal to a given axis contribute 4 to the diagonal entry and the eight edge offsets with nonzero coordinate add 8; reflection cancels mixed terms. Lean establishes these identities in \texttt{Extensions/Stencil.lean}. For dimensionless momentum $k$, the nonnegative transport symbol is
+\begin{align}
+\lambda(k)&=\sum_n w_n\left|1-e^{\mathrm i k\cdot n}\right|^2
+=\sum_n 2w_n(1-\cos(k\cdot n))\\
+&=12\norm{k}^2+\mathcal R(k).
+\end{align}
+The declaration \texttt{c19\_symbol\_exact\_quadratic\_plus\_remainder} provides the exact quadratic decomposition. If $|k_a|\le r$ for each coordinate, $r\ge0$, and $2r\le1$, then \texttt{c19\_spatial\_remainder\_bound} gives $|\mathcal R(k)|\le40r^4$. Consequently the long-wave coefficient is 12, with corresponding model speed $\sqrt{12}$ for the relevant linear branch. The error estimate is a low-momentum bound, not rotational or Lorentz invariance at arbitrary spacing and momentum.
+
+\section{Nonlinear long-wave approximation with active area}
+The owner repository extends the shared machinery to full complex vector fields. In native coordinates set $X=\varepsilon i$ and retain a bounded native time interval. With $J_u$ the real-inner-product adjoint of exterior multiplication by $u$, write $q=(p,c)$, the channel pair $A(q)=(c\wedge p,c)$, and
+\begin{align}
+\mathcal D_{19} f(i)&=\sum_n 2w_n[f(i+n)-f(i)],\\
+\mathcal T_q(d_W,d_c)&=(J_c d_W/19^2,-J_p d_W/19^2+d_c).
+\end{align}
+The exact vector force is local force plus $\mathcal T_q(\mathcal D_{19}A(q))$; this is the content of \texttt{native\_vector\_force} and \texttt{native\_vector\_step}. The opposite sign of the second adjoint follows by differentiating the two slots of the wedge. In the sampled smooth reference, let $H$ be the Hessian of the two channels and assume the symmetric neighbor residual
+\begin{equation}
+\norm{f(i+n)+f(i-n)-2f(i)-\varepsilon^2 H_i[n,n]}
+\le M_x\varepsilon^4
+\end{equation}
+at every site and offset. Opposite-direction pairing and the second moment yield
+\begin{equation}
+\norm{\mathcal D_{19}f(i)-12\varepsilon^2\operatorname{tr}H_i}
+\le24M_x\varepsilon^4.
+\end{equation}
+For a bound $M\ge0$ on the joint vector layer in the formal maximum norm, the response estimate is
+\begin{equation}
+\norm{a(q)-a_{\mathrm{eff}}(q,H)}\le
+(1+2M/19^2)\,24M_x\varepsilon^4.
+\end{equation}
+This is \texttt{full\_spatial\_consistency} in \texttt{AreaLongWave.lean}. In smooth-profile notation, the effective first spatial correction gives
+\begin{align}
+p_{tt}&=-(\rho_p+\rho_c)p
++\frac{12\varepsilon^2}{19^2}J_c(\Delta_X(c\wedge p)),\\
+c_{tt}&=-\left[\rho_p+
+3(\rho_c-19^2)^5/19^8\right]c\\
+&\quad-\frac{12\varepsilon^2}{19^2}J_p(\Delta_X(c\wedge p))
++12\varepsilon^2\Delta_X c.\nonumber
+\end{align}
+In the collinear sector the wedge vanishes, but the direct live-$c$ spring remains. The strict fixed-native-time force limit as $\varepsilon\to0$ retains local terms, not the retained spatial correction.
+
+If the centered temporal defect of the reference is at most $M_t h^2$, the residual is
+\begin{equation}
+R(\varepsilon,h)=M_t h^2+(1+2M/19^2)24M_x\varepsilon^4.
+\end{equation}
+The full convergence declaration \texttt{full\_vector\_convergence} assumes $M\ge1$, $0<h\le1$, nonnegative Taylor constants, exact matching of the two initial layers, the native recurrence, a reference magnitude at most $M-1$ on the comparison layers, the stated channel and time defects, and an accumulated centered error at most 1 on the horizon. The one-unit slack allows a stability bootstrap. A Lipschitz constant $L\ge0$ on the amplitude ball is obtained from a fixed-size patch and does not grow with the number of lattice sites.
+
+The estimate compares joint centered phase states including staggered velocity. For $nh\le T$ and $h\le\varepsilon^2$, the theorem \texttt{full\_vector\_rate} bounds the zero-initial-error envelope by
+\begin{equation}
+e^{(1+2L)T}\,2T\Big[M_t+(1+2M/19^2)24M_x\Big]\varepsilon^4.
+\end{equation}
+A block mean cannot amplify the maximum position error (\texttt{vector\_block\_error}). The constants and hypotheses are substantive: this is neither global-time convergence nor a proof of a nontrivial continuum on a dynamically calibrated physical clock and ruler. The spatial terms are the first correction to the strict local limit. The Lean proof covers conditional estimates with independently bounded reference defects; it does not establish existence of arbitrary smooth reference solutions.
+
+\section{Proof inventory and independent reproduction}
+The following map identifies representative declarations in the pinned native source; existing namespaces are retained for compatibility.
+\begin{center}
+\begin{tabular}{@{}p{0.32\linewidth}p{0.60\linewidth}@{}}
+\toprule
+Module & Representative declaration(s) / purpose\\
+\midrule
+Action, Variation & \texttt{substrate\_action\_variation}: exact first variation\\
+Force, Step & \texttt{force\_derivative}, \texttt{advance\_reverse}, \texttt{advance\_unique}\\
+Stationarity & \texttt{equations\_of\_motion}: middle-layer stationarity\\
+MatterCharge & \texttt{continuity}, \texttt{total\_charge}\\
+Extensions/Stencil & \texttt{c19\_second\_moment\_isotropic}, \texttt{c19\_spatial\_remainder\_bound}\\
+CoarseGraining/AreaLongWave & \texttt{native\_vector\_step}, \texttt{full\_spatial\_consistency}\\
+CoarseGraining/AreaConvergence & \texttt{full\_vector\_convergence}, \texttt{full\_vector\_rate}\\
+CoarseGraining/EnergyBalance & \texttt{region\_energy\_hasDerivAt}, \texttt{region\_centered\_energy\_balance}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The native build pins Lean \texttt{v4.36.0} and Mathlib commit \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}. From a clean checkout, with elan and Python 3.10 or newer, reproduce using:
+\begin{verbatim}
+git clone https://github.com/gpartin/C19Core.git
+cd C19Core
+git checkout 64cb9438989a54ba816eacbd1bc32e75e29d9a39
+lake exe cache get
+python verify.py
+\end{verbatim}
+The verifier builds the local modules and audits compiled declarations for module coverage and axiom dependencies, permitting only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} among foundational axioms. \texttt{Audit.lean} explicitly checks the native structures, historical action agreement and representative extensions. The public owner-repository Lean verification workflow for the pinned head reported success \cite{ci}. This manuscript reports that existing verification result; it does not substitute a fresh independent build for it. The numerical replay programs in \texttt{research/} are optional diagnostics and not premises of the Lean theorem certificates.
+
+\section{Limits and conclusion}
+C19Core provides a single reusable action-to-update formal chain, exact native conservation identities, and controlled long-wave approximation where the hypotheses of the estimates are met. It does not derive the assumed microscopic action without premises, establish physical units or empirical predictions, prove that lattice dynamics is the dynamics of our universe, or demonstrate exact finite-spacing Lorentz symmetry. Downstream statements about particles, clocks, and observed fields require separate constructions and hypothesis checks. The accepted LeanPool integration, subsequent submission, and current native source are distinct evidence.
+
+\section*{Acknowledgments and AI disclosure}
+This is human-directed research by Greg D. Partin with AI-assisted Lean implementation, refactoring, auditing and manuscript preparation. Historical source namespaces and original notices from LeanDiracDerivation, C19FieldSectors and LeanGaugeDerivation are retained in C19Core's \texttt{NOTICE.md} and \texttt{licenses/}. LeanPool contributors' changes and attribution are documented in their project history. Code is available under the repository's applicable MIT notices. This manuscript is a research preprint. Copyright (c) 2026 Greg D. Partin. The manuscript alone is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International license (CC BY-NC-ND 4.0), \url{https://creativecommons.org/licenses/by-nc-nd/4.0/}. This does not change the code license.
+
+\begin{thebibliography}{9}
+\bibitem{core} G. D. Partin, \emph{C19Core}, pinned public source (2026), \url{https://github.com/gpartin/C19Core/tree/64cb9438989a54ba816eacbd1bc32e75e29d9a39}. See \texttt{FRAMEWORK.md}, \texttt{COARSE\_GRAINING\_PLAN.md}, \texttt{Audit.lean}, and the cited modules.
+\bibitem{pool1396} LeanPool, \emph{Streamline the C19 derivations and extend the Maxwell proofs}, merged pull request \#1396 (2026), \url{https://github.com/LeanPool/lean-pool/pull/1396}.
+\bibitem{pool1520} LeanPool, \emph{Synchronize C19Core and downstream derivation cards}, pull request \#1520, open at manuscript date, \url{https://github.com/LeanPool/lean-pool/pull/1520}.
+\bibitem{ci} C19Core, \emph{Lean verification workflow}, pinned-head run 51833755348, \url{https://github.com/gpartin/C19Core/actions/runs/51833755348}.
+\end{thebibliography}
+\end{document}
+
+
