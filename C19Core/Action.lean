@@ -8,6 +8,7 @@ module
 
 public import C19Core.Area
 public import C19Core.Geometry
+public import C19Core.BackgroundContract
 
 /-!
 # Substrate action

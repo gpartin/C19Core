@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use these Lean proofs or build on this research, please cite this repository using the metadata below and identify the exact release or commit used."
+title: "C19Core"
+type: software
+authors:
+  - family-names: "Partin"
+    given-names: "Greg"
+    orcid: "https://orcid.org/0009-0004-0327-6528"
+repository-code: "https://github.com/gpartin/C19Core"
+keywords:
+  - "Lean 4"
+  - "formal verification"

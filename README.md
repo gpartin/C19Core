@@ -16,6 +16,8 @@ centered time step. It uses only Mathlib as a direct dependency.
 | Stationarity | `LeanEinstein.Stage1.equations_of_motion` for a nonzero timestep and all component directions |
 | Extensions.Incident | Infinite-lattice local potential, its two-endpoint decomposition and free evolution predicate |
 | Extensions.Stencil | Fourier symbol and low-momentum remainder |
+| Extensions.InfiniteDynamics | Shared unrestricted two-field gradients, unique centered step and Cauchy history; weighted-stencil equivariance (LeanPool #1497) |
+| Extensions.CoarseGraining | Exact block evolution, V3.7 long-wave convergence with active area, and occupied amplitude and phase dynamics |
 
 The legacy namespaces keep the original APIs usable without importing those
 projects. The separate Compatibility implementation retains the independent
@@ -24,13 +26,19 @@ states and checks the periodic geometries. Import C19Core.Extensions.Incident
 explicitly for the infinite-lattice formulation. Its legacy helpers are
 isolated from the default import.
 
-The mathematical scope ends at these shared laws. A proof about a particular
-mode, material clock or continuum limit belongs in its own project. Historical
-actions keep their original hypotheses and release revisions.
+The mathematical scope includes shared coarse-graining and convergence
+results. Proofs about particular particles, material clocks and physical
+observables belong in their respective projects. Historical actions keep
+their original hypotheses and release revisions.
 
 See [action and equations](FRAMEWORK.md). Depend on a reviewed Git commit
 using a Lake `[[require]]` entry for `C19Core` with
 `git = "https://github.com/gpartin/C19Core.git"` and a full commit as `rev`.
+
+Import `C19Core.Extensions.CoarseGraining` for the shared block identities
+and the finite-native-time long-wave limit. The
+[coarse-graining plan](COARSE_GRAINING_PLAN.md) states both limiting
+equations, the first spatial correction and their verification.
 
 ## Reproduce
 
