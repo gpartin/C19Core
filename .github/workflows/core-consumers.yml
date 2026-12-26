@@ -1,0 +1,26 @@
+name: Verify C19Core consumers before merge
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  downstream:
+    uses: gpartin/C19Workspace/.github/workflows/core-consumers.yml@main
+    with:
+      core_sha: ${{ github.sha }}
+  merge-gate:
+    name: C19Core merge gate
+    if: ${{ always() }}
+    needs: downstream
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require the audited candidate and every downstream build to pass
+        env:
+          DOWNSTREAM_RESULT: ${{ needs.downstream.result }}
+        run: |
+          if [[ "$DOWNSTREAM_RESULT" != success ]]; then
+            echo "Core compatibility verification did not pass ($DOWNSTREAM_RESULT)." >&2
+            exit 1
+          fi
