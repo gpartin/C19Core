@@ -5,9 +5,10 @@
 \usepackage{lmodern}
 \usepackage[hidelinks]{hyperref}
 \usepackage{booktabs}
+\hypersetup{pdftitle={C19Core: Variational Dynamics, Conservation, and Controlled Long-Wave Approximation for a Reciprocal Two-Field Lattice},pdfauthor={Greg D. Partin},pdfkeywords={Lean 4; C19 lattice; variational dynamics; conservation; coarse-graining; moment closure}}
 \title{C19Core: Variational Dynamics, Conservation, and Controlled Long-Wave Approximation for a Reciprocal Two-Field Lattice}
 \author{Greg D. Partin\\Emergent Physics Lab\\\href{https://orcid.org/0009-0004-0327-6528}{ORCID 0009-0004-0327-6528}}
-\date{December 25, 2026}
+\date{December 27, 2026 \quad Version 1.1}
 \newcommand{\C}{\mathbb C}
 \newcommand{\R}{\mathbb R}
 \newcommand{\norm}[1]{\left\lVert #1\right\rVert}
@@ -15,13 +16,14 @@
 \newcommand{\cc}{\chi}
 \newcommand{\LP}{\mathcal{L}_{19}}
 \begin{document}
+\sloppy
 \maketitle
 \begin{abstract}
-C19Core is a reusable Lean 4 formalization of a prescribed reciprocal action on a cubic lattice carrying two complex three-component fields. The common library proves the first variation of the action, the equivalence of discrete stationarity and its centered update, exact step uniqueness and reversibility, and native matter phase-charge continuity. It also proves second-moment isotropy of the weighted stencil, a quantitative low-momentum Fourier remainder, and a conditional finite-native-time approximation of the full nonlinear vector update that retains the exterior-area interaction. These developments provide a common foundation for dependent lattice derivations without presuming their particular backgrounds or physical observations. We distinguish accepted LeanPool components from later owner-repository additions and state the hypotheses and limits of the convergence certificate. The results concern mathematics of the specified action, not experimental confirmation or the identification of a physical continuum limit.
+C19Core is a reusable Lean 4 formalization of a prescribed reciprocal action on a cubic lattice carrying two complex three-component fields. The common library proves the first variation of the action, the equivalence of discrete stationarity and its centered update, exact step uniqueness and reversibility, and native matter phase-charge continuity. It also proves second-moment isotropy of the weighted stencil, a quantitative low-momentum Fourier remainder, and a conditional finite-native-time approximation of the full nonlinear vector update that retains the exterior-area interaction. These developments provide a common foundation for dependent lattice derivations without presuming their particular backgrounds or physical observations. This revision also documents an exact obstruction to mean-only coarse-graining: two histories on a periodic eight-site cube have identical previous and current block fields but different next block fields in both native rows. The accepted shared library includes polarized-amplitude differentiation and conditional two-carrier force identities. We distinguish the accepted LeanPool snapshot from later owner-repository additions and state the hypotheses and limits of the convergence and closure results. The results concern mathematics of the specified action, not experimental confirmation or the identification of a physical continuum limit.
 \end{abstract}
 
 \section{Motivation and reproducible scope}
-A family of formal lattice calculations should reuse its action, variation, and update rather than maintain inconsistent copies. C19Core isolates these constructions in a library that depends directly only on Mathlib; dependent projects can import the same definitions and theorem statements. Legacy namespaces preserve compatibility with existing proofs. The source examined here is the public C19Core repository at immutable commit \texttt{64cb9438989a54ba816eacbd1bc32e75e29d9a39} \cite{core}. The earlier shared Core development at \texttt{256162ba4119650411258c4776638458ad21a481} was included in merged LeanPool pull request \#1396 under the lattice-Dirac project \cite{pool1396}. The consolidated update \#1520, which ports a standalone Core and synchronizes downstream modules, was open on the manuscript date \cite{pool1520}; this paper does not imply acceptance of that update or of all subsequent owner-repository theorems.
+A family of formal lattice calculations should reuse its action, variation, and update rather than maintain inconsistent copies. C19Core isolates these constructions in a library that depends directly only on Mathlib; dependent projects can import the same definitions and theorem statements. Legacy namespaces preserve compatibility with existing proofs. The source examined here is the public C19Core repository at immutable commit \texttt{64cb9438989a54ba816eacbd1bc32e75e29d9a39} \cite{core}. The earlier shared Core development at \texttt{256162ba4119650411258c4776638458ad21a481} was included in merged LeanPool pull request \#1396 under the lattice-Dirac project \cite{pool1396}. Version 1.0 of this manuscript was deposited on December 25, 2026 \cite{v1}, while the consolidated update \#1520 was open. That update, which ports a standalone Core and synchronizes downstream modules, subsequently merged at \texttt{6acc232cdd46df49a5370a5660aa3910f2470c8c}, with the standalone verified project card citing owner commit \texttt{08d4e14fc0b26857a08f631224cb58794a5abeae} \cite{pool1520}. This version 1.1 retains the earlier mathematical exposition, records that acceptance, and documents the accepted mean-only closure obstruction and the two additional principal card identities omitted from version 1.0. Their owner modules are unchanged across the original paper pin, the accepted source pin, and owner snapshot \texttt{bf053bd1cef6a2f2a6c1c5777fa45fd1fb800016} \cite{ownerlatest}. This is not a claim that every later owner-repository theorem is included in LeanPool.
 
 The results are conditional on the stated V3.7 action (Paper 45 v40.5). We use model units and native coordinates throughout; the mathematical mesh used in the approximation is not an independently measured physical length.
 
@@ -136,8 +138,62 @@ e^{(1+2L)T}\,2T\Big[M_t+(1+2M/19^2)24M_x\Big]\varepsilon^4.
 \end{equation}
 A block mean cannot amplify the maximum position error (\texttt{vector\_block\_error}). The constants and hypotheses are substantive: this is neither global-time convergence nor a proof of a nontrivial continuum on a dynamically calibrated physical clock and ruler. The spatial terms are the first correction to the strict local limit. The Lean proof covers conditional estimates with independently bounded reference defects; it does not establish existence of arbitrary smooth reference solutions.
 
+
+\section{An exact obstruction to mean-only coarse-graining}
+The bound on block readout error above does not establish that the cell means alone determine their own evolution. The accepted \texttt{CoarseGraining/Closure.lean} formalization supplies a counterexample in the original nonlinear equations. This is an exact finite periodic statement and does not invoke the long-wave Taylor or small-time assumptions of the convergence certificate.
+
+Restrict the two fields to the same real director $e_0$, so $\pp_i=p_i e_0$ and $\cc_i=c e_0$, with real $p_i,c$ and spatially constant $c$. At the previous layer let the amplitudes be $p_i^-$ and $c^-$, also with uniform regulator. The exterior area vanishes and the regulator differences vanish in the current layer. The theorem \texttt{axial\_gradient} verifies that the native site gradient reduces to the on-site gradient on this sector; no extra approximation of the bonds is imposed. For any nonempty block, let $m_k$ denote its arithmetic mean of $p_i^k$, and $m^-_1$ the mean of $p_i^-$. The exact centered block identities (\texttt{axial\_centered\_moments}) are
+\begin{align}
+\overline p^+ &= 2m_1-m^-_1-h^2(c^2m_1+m_3),\label{mean-p}\\
+\overline c^+ &= 2c-c^- -h^2c\left(m_2+\frac{3(c^2-19^2)^5}{19^8}\right).\label{mean-c}
+\end{align}
+The bar in (\ref{mean-p})--(\ref{mean-c}) denotes the arithmetic average of the real axial component, not a complex conjugate. The theorem holds for the defined block partition on finite sites, real amplitudes, arbitrary directed bond data, and real step $h$. The counterexample below uses the actual periodic C19 geometry.
+
+Let the block be the entire $2\times2\times2$ periodic lattice, so its volume is 8. Set $c^-=c=19$ in both preparations and repeat the corresponding matter layer as both previous and current data. Preparation A has $p_i=1$ at every site. Preparation B has $p_i=0$ on the four sites with first coordinate zero, and $p_i=2$ on the remaining four. Their full previous and current block-field vectors agree, but their higher moments do not:
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Preparation & $m_1$ & $m_2$ & $m_3$\\
+\midrule
+A: uniform $1$ & $1$ & $1$ & $1$\\
+B: half $0$, half $2$ & $1$ & $2$ & $4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $c^2=361$ and the density-well term is zero. The exact identities \texttt{split\_moment},\allowbreak\ \texttt{equal\_initial\_block\_fields} and \texttt{axial\_one\_step} yield
+\begin{align*}
+\overline p^+_{A}&=1-362h^2,&\quad \overline c^+_{A}&=19-19h^2,\\
+\overline p^+_{B}&=1-365h^2,&\quad \overline c^+_{B}&=19-38h^2.
+\end{align*}
+In particular, taking B minus A,
+\begin{equation}
+\boxed{\overline p^+_{B}-\overline p^+_{A}=-3h^2,\qquad
+\overline c^+_{B}-\overline c^+_{A}=-19h^2.}
+\label{mean-gap}
+\end{equation}
+These displayed differences are direct algebraic evaluations of the verified moment formulas. For every real $h\ne0$ the compiled declaration \texttt{means\_do\_not\_close} proves that identical block inputs produce distinct next axial components in both fields. Its companion \texttt{no\_exact\_average\_step} states that no function from the two previous/current whole-block field states to the next whole-block field state can reproduce the native centered update for \emph{all} microscopic histories on this periodic lattice. If such a function existed, it would give equal outputs on the identical inputs of A and B, contradicting (\ref{mean-gap}). The two-time data are admissible inputs of the native step; the proof does not claim that both are equilibria.
+
+The reason is the nonlinearity: averages of $p^2$ and $p^3$ are needed in addition to the average of $p$. This obstruction does not rule out approximate mean equations under controlled regularity assumptions, closure with richer observables, special invariant families, or additional history information. Nor do these moment identities establish a closed evolution law for the second and third moments themselves. The result narrows what can be claimed from the positive block-error and finite-time convergence bounds; it does not contradict them.
+
+\section{Additional accepted sector identities}
+The merged project card also lists two principal sector identities that were not described explicitly in version 1.0. In the polarized sector $\pp=(a,0,0)$, $\cc=(0,b,c)$, where $a,b,c$ are complex site amplitudes, \texttt{polarized\_native\_step\_derivative} differentiates the actual centered step in the real perturbation parameter $t$. It assumes existence of the specified component derivatives at $t$ for \emph{both} input layers on the finite lattice. Each of the three retained components has derivative
+\[
+\delta q^+=2\delta q-\delta q^-+h^2\delta a(q),
+\]
+where $\delta a(q)$ is the corresponding explicitly derived polarized force variation in \texttt{AmplitudeTangent.lean}. This is an exact tangent identity, not a finite-amplitude approximation error or proof of stability.
+
+For a separate two-carrier ansatz, let $u_i\in\C$ satisfy $|u_i|=1$ at all sites and let the native scalar stencil $\mathcal S$ have $\mathcal S u=-\ell u$ and $\mathcal S(u^2)=-d u^2$ for real rates $\ell,d$. Write
+\[
+\pp_i=(A u_i,0,0),\qquad \cc_i=(0,B_1u_i,C_1\overline u_i),
+\]
+with constant complex amplitudes $A,B_1,C_1$ (the amplitude $B_1$ is distinct from the action's equal-inertia coefficient $B=1$). Put $P=|A|^2$, $b=|B_1|^2$, $s=b+|C_1|^2$, and $w(s)=3(s-361)^5/19^8$. The declaration \texttt{twoChi\_vector\_force} in \texttt{TwoChiWave.lean} reduces the native acceleration to the same ansatz with amplitudes multiplied by the negatives of the respective rates
+\[
+P+s+bd/361,\qquad P+w(s)+\ell+Pd/361,\qquad P+w(s)+\ell.
+\]
+Both regulator components belong to the same evolving vector. The eigenfunction and unit-modulus hypotheses are explicit; the theorem does not identify the carriers with empirically calibrated particles or clocks, or guarantee those hypotheses for general inhomogeneous data.
+
 \section{Proof inventory and independent reproduction}
-The following map identifies representative declarations in the pinned native source; existing namespaces are retained for compatibility.
+The following map identifies representative declarations in the pinned native source; existing namespaces are retained for compatibility. In the table, CG denotes Extensions/CoarseGraining.
 \begin{center}
 \begin{tabular}{@{}p{0.32\linewidth}p{0.60\linewidth}@{}}
 \toprule
@@ -148,9 +204,12 @@ Force, Step & \texttt{force\_derivative}, \texttt{advance\_reverse}, \texttt{adv
 Stationarity & \texttt{equations\_of\_motion}: middle-layer stationarity\\
 MatterCharge & \texttt{continuity}, \texttt{total\_charge}\\
 Extensions/Stencil & \texttt{c19\_second\_moment\_isotropic}, \texttt{c19\_spatial\_remainder\_bound}\\
-CoarseGraining/AreaLongWave & \texttt{native\_vector\_step}, \texttt{full\_spatial\_consistency}\\
-CoarseGraining/AreaConvergence & \texttt{full\_vector\_convergence}, \texttt{full\_vector\_rate}\\
-CoarseGraining/EnergyBalance & \texttt{region\_energy\_hasDerivAt}, \texttt{region\_centered\_energy\_balance}\\
+CG/AreaLongWave & \texttt{native\_vector\_step}, \texttt{full\_spatial\_consistency}\\
+CG/AreaConvergence & \texttt{full\_vector\_convergence}, \texttt{full\_vector\_rate}\\
+CG/EnergyBalance & \texttt{region\_energy\_hasDerivAt}, \texttt{region\_centered\_energy\_balance}\\
+CG/Closure & \texttt{axial\_centered\_moments}, \texttt{means\_do\_not\_close}, \texttt{no\_exact\_average\_step}\\
+CG/AmplitudeTangent & \texttt{polarized\_native\_step\_derivative}\\
+CG/TwoChiWave & \texttt{twoChi\_vector\_force}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -163,10 +222,10 @@ git checkout 64cb9438989a54ba816eacbd1bc32e75e29d9a39
 lake exe cache get
 python verify.py
 \end{verbatim}
-The verifier builds the local modules and audits compiled declarations for module coverage and axiom dependencies, permitting only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} among foundational axioms. \texttt{Audit.lean} explicitly checks the native structures, historical action agreement and representative extensions. The public owner-repository Lean verification workflow for the pinned head reported success \cite{ci}. This manuscript reports that existing verification result; it does not substitute a fresh independent build for it. The numerical replay programs in \texttt{research/} are optional diagnostics and not premises of the Lean theorem certificates.
+The verifier builds the local modules and audits compiled declarations for module coverage and axiom dependencies, permitting only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} among foundational axioms. \texttt{Audit.lean} explicitly checks the native structures, historical action agreement and representative extensions. The public owner-repository Lean verification workflow for the original pinned head reported success \cite{ci}. The new coarse-graining sections use modules unchanged at the accepted owner snapshot and at the current owner snapshot (whose public Lean verification run 52139896188 also passed \cite{ownerlatest}). The accepted LeanPool version of \texttt{Closure.lean} includes the same theorem statements, with import, documentation, and proof-script adaptations; it is part of the standalone Core at the merged revision. Later shared vacuum and axis-moment interfaces in the owner repository are not claimed as new results here. This manuscript reports those existing verification results; it does not substitute a fresh independent build for them. The numerical replay programs in \texttt{research/} are optional diagnostics and not premises of the Lean theorem certificates.
 
 \section{Limits and conclusion}
-C19Core provides a single reusable action-to-update formal chain, exact native conservation identities, and controlled long-wave approximation where the hypotheses of the estimates are met. It does not derive the assumed microscopic action without premises, establish physical units or empirical predictions, prove that lattice dynamics is the dynamics of our universe, or demonstrate exact finite-spacing Lorentz symmetry. Downstream statements about particles, clocks, and observed fields require separate constructions and hypothesis checks. The accepted LeanPool integration, subsequent submission, and current native source are distinct evidence.
+C19Core provides a single reusable action-to-update formal chain, exact native conservation identities, and controlled long-wave approximation where the hypotheses of the estimates are met. It does not derive the assumed microscopic action without premises, establish physical units or empirical predictions, prove that lattice dynamics is the dynamics of our universe, or demonstrate exact finite-spacing Lorentz symmetry. Downstream statements about particles, clocks, and observed fields require separate constructions and hypothesis checks. The exact mean-only obstruction excludes universal autonomous evolution of just the two block means, but preserves the possibility of richer or approximate closures. The accepted LeanPool integration and current owner source remain distinct evidence; no additional empirical claim follows from acceptance.
 
 \section*{Acknowledgments and AI disclosure}
 This is human-directed research by Greg D. Partin with AI-assisted Lean implementation, refactoring, auditing and manuscript preparation. Historical source namespaces and original notices from LeanDiracDerivation, C19FieldSectors and LeanGaugeDerivation are retained in C19Core's \texttt{NOTICE.md} and \texttt{licenses/}. LeanPool contributors' changes and attribution are documented in their project history. Code is available under the repository's applicable MIT notices. This manuscript is a research preprint. Copyright (c) 2026 Greg D. Partin. The manuscript alone is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International license (CC BY-NC-ND 4.0), \url{https://creativecommons.org/licenses/by-nc-nd/4.0/}. This does not change the code license.
@@ -174,9 +233,9 @@ This is human-directed research by Greg D. Partin with AI-assisted Lean implemen
 \begin{thebibliography}{9}
 \bibitem{core} G. D. Partin, \emph{C19Core}, pinned public source (2026), \url{https://github.com/gpartin/C19Core/tree/64cb9438989a54ba816eacbd1bc32e75e29d9a39}. See \texttt{FRAMEWORK.md}, \texttt{COARSE\_GRAINING\_PLAN.md}, \texttt{Audit.lean}, and the cited modules.
 \bibitem{pool1396} LeanPool, \emph{Streamline the C19 derivations and extend the Maxwell proofs}, merged pull request \#1396 (2026), \url{https://github.com/LeanPool/lean-pool/pull/1396}.
-\bibitem{pool1520} LeanPool, \emph{Synchronize C19Core and downstream derivation cards}, pull request \#1520, open at manuscript date, \url{https://github.com/LeanPool/lean-pool/pull/1520}.
+\bibitem{pool1520} LeanPool, \emph{Synchronize C19Core and downstream derivation cards}, merged pull request \#1520 (2026), \url{https://github.com/LeanPool/lean-pool/pull/1520}; \href{https://github.com/LeanPool/lean-pool/blob/6acc232cdd46df49a5370a5660aa3910f2470c8c/LeanPool/projects/c19-core.yaml}{verified card at merge}, \href{https://github.com/LeanPool/lean-pool/blob/6acc232cdd46df49a5370a5660aa3910f2470c8c/LeanPool/C19Core/Extensions/CoarseGraining/Closure.lean}{accepted closure module}, and \href{https://github.com/gpartin/C19Core/tree/08d4e14fc0b26857a08f631224cb58794a5abeae}{accepted owner source pin}.
+\bibitem{v1} G. D. Partin, \emph{C19Core: Variational Dynamics, Conservation, and Controlled Long-Wave Approximation for a Reciprocal Two-Field Lattice}, version 1.0 (December 25, 2026), \url{https://doi.org/10.5281/zenodo.25642150}.
 \bibitem{ci} C19Core, \emph{Lean verification workflow}, pinned-head run 51833755348, \url{https://github.com/gpartin/C19Core/actions/runs/51833755348}.
+\bibitem{ownerlatest} C19Core, \href{https://github.com/gpartin/C19Core/tree/bf053bd1cef6a2f2a6c1c5777fa45fd1fb800016}{owner snapshot bf053bd1cef6...}, \href{https://github.com/gpartin/C19Core/actions/runs/52139896188}{successful Lean verification run 52139896188} (December 27, 2026).
 \end{thebibliography}
 \end{document}
-
-
