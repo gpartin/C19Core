@@ -66,3 +66,5 @@ and Quot.sound. Older imports can produce module-system style warnings.
 [Sources and original license notices](NOTICE.md). The audit is adapted
 from [LeanDirac.EnvironmentAudit](https://github.com/gpartin/LeanDiracDerivation/blob/b8e8807cbb5661446389094e208c5684befb2c74/LeanDirac/EnvironmentAudit.lean).
 
+
+[Support independent mathematical research](https://emergentphysicslab.com/sponsor)
