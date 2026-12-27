@@ -19,6 +19,7 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0004-0327-6528"
   year: 2026
   month: 12
-  doi: "10.5281/zenodo.25642150"
-  url: "https://doi.org/10.5281/zenodo.25642150"
+  version: "1.1"
+  doi: "10.5281/zenodo.25694933"
+  url: "https://doi.org/10.5281/zenodo.25694933"
 
