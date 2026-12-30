@@ -3,6 +3,7 @@ defaultTargets = ["C19Core"]
 
 [[lean_lib]]
 name = "C19Core"
+allowNonModules = true
 
 [[require]]
 name = "mathlib"
