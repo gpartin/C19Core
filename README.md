@@ -26,6 +26,7 @@ Both manuscripts are [CC BY-NC-ND 4.0](paper/LICENSE.md); the repository code re
 | Extensions.Stencil | Fourier symbol and low-momentum remainder |
 | Extensions.InfiniteDynamics | Shared unrestricted two-field gradients, unique centered step and Cauchy history; weighted-stencil equivariance (LeanPool #1497) |
 | Extensions.CoarseGraining | Exact block evolution, V3.7 long-wave convergence with active area, and occupied amplitude and phase dynamics |
+| RestoringEnergySelection | Finite native spring-to-sixth-well bound and explicit lower-power obstructions; [conditional energy selection and proof scope](research/RESTORING_ENERGY_SELECTION.md) |
 
 The legacy namespaces keep the original APIs usable without importing those
 projects. The separate Compatibility implementation retains the independent
@@ -47,6 +48,8 @@ Import `C19Core.Extensions.CoarseGraining` for the shared block identities
 and the finite-native-time long-wave limit. The
 [coarse-graining plan](COARSE_GRAINING_PLAN.md) states both limiting
 equations, the first spatial correction and their verification.
+
+Import `C19Core.RestoringEnergySelection` explicitly for the finite-volume justification of the sixth-power radial well. It leaves the action and existing root import unchanged; the full infinite-vector completion remains a mathematical argument rather than an end-to-end Lean theorem.
 
 ## Reproduce
 

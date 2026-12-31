@@ -24,6 +24,7 @@ import C19Core.Force
 import C19Core.Geometry
 import C19Core.MatterCharge
 import C19Core.Normalization
+import C19Core.RestoringEnergySelection
 import C19Core.Stationarity
 import C19Core.Step
 import C19Core.Variation
@@ -74,6 +75,7 @@ run_cmd do
     "C19Core.Geometry",
     "C19Core.MatterCharge",
     "C19Core.Normalization",
+    "C19Core.RestoringEnergySelection",
     "C19Core.Stationarity",
     "C19Core.Step",
     "C19Core.Variation"]
