@@ -57,8 +57,8 @@ lake exe cache get
 python verify.py
 ```
 
-Lean 4.36.0 and Mathlib revision
-`fc4f59e577feb1a4956671bc04ac18aaaf8cd842` are pinned.
+Lean 4.37.0 and Mathlib revision
+`b19a33db3379b26e9dd8e640ee93c4f0548fca0a` are pinned.
 The verifier builds every local module, checks module coverage and inspects
 compiled declarations for dependencies outside propext, Classical.choice
 and Quot.sound. Older imports can produce module-system style warnings.
