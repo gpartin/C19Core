@@ -7,11 +7,11 @@ centered time step. It uses only Mathlib as a direct dependency.
 
 ## Research preprint
 
-[C19Core: Variational Dynamics, Conservation, and Controlled Long-Wave Approximation for a Reciprocal Two-Field Lattice](paper/C19Core-paper.pdf) (version 1.1, December 27, 2026; [LaTeX source](paper/C19Core-paper.tex)).
+[C19Core: Variational Dynamics, Conservation, and Controlled Long-Wave Approximation for a Reciprocal Two-Field Lattice](paper/C19Core-paper.pdf) (version 1.2, January 1, 2027; [LaTeX source](paper/C19Core-paper.tex)).
 The manuscript retains the original action, exact phase-charge balance and conditional full-vector long-wave error estimate, and adds the accepted mean-only closure obstruction and scoped sector identities at [LeanPool PR #1520](https://github.com/LeanPool/lean-pool/pull/1520), source pin `08d4e14fc0b26857a08f631224cb58794a5abeae`.
-It is a research preprint, published on Zenodo: [version 1.1 DOI 10.5281/zenodo.25694933](https://doi.org/10.5281/zenodo.25694933); [stable concept DOI](https://doi.org/10.5281/zenodo.25642149).
-The [version 1.0 deposit](https://doi.org/10.5281/zenodo.25642150) and its exact original manuscript files are preserved in the [edition archive](paper/README.md).
-Both manuscripts are [CC BY-NC-ND 4.0](paper/LICENSE.md); the repository code remains under its applicable MIT license and notices.
+Version 1.2 additionally documents the accepted [restoring-energy comparison #1807](https://github.com/LeanPool/lean-pool/pull/1807), with the precise finite aligned-domain scope and lower-power counterprofiles. It is a research preprint, published on Zenodo: [version 1.2 DOI 10.5281/zenodo.25884091](https://doi.org/10.5281/zenodo.25884091); [stable concept DOI](https://doi.org/10.5281/zenodo.25642149).
+The [version 1.1 deposit](https://doi.org/10.5281/zenodo.25694933), [version 1.0 deposit](https://doi.org/10.5281/zenodo.25642150) and its exact original manuscript files are preserved in the [edition archive](paper/README.md).
+All manuscripts are [CC BY-NC-ND 4.0](paper/LICENSE.md); the repository code remains under its applicable MIT license and notices.
 
 ## Proof map
 

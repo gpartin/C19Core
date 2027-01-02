@@ -1,0 +1,31 @@
+{
+  "id": 25884091,
+  "doi": "10.5281/zenodo.25884091",
+  "url": "https://doi.org/10.5281/zenodo.25884091",
+  "conceptdoi": "10.5281/zenodo.25642149",
+  "title": "C19Core: Variational Dynamics, Conservation, and Controlled Long-Wave Approximation for a Reciprocal Two-Field Lattice",
+  "version": "1.2",
+  "publication_date": "2027-01-01",
+  "license": "cc-by-nc-nd-4.0",
+  "state": "verified_public",
+  "public_metadata_api": "https://zenodo.org/api/records/25884091",
+  "files": {
+    "C19Core-paper.pdf": "710eaa256e8df83c99aa204c5e2d19a5",
+    "C19Core-paper.tex": "af9a3007576498b3024ae8f599abc1df"
+  },
+  "file_sha256": {
+    "C19Core-paper.pdf": "cba1d45d2226d05b830088707b257709b43825dc19b4aacdb089eca5d683cc52",
+    "C19Core-paper.tex": "198f3abc92017064e237384c2db7415e8911e863ab38b0c8b72f9d638f70ecf7"
+  },
+  "file_sizes": {
+    "C19Core-paper.pdf": 343932,
+    "C19Core-paper.tex": 33153
+  },
+  "accepted_owner_source": "c76565ae71bdac0f54e02fed66b2f9adaeb013f0",
+  "leanpool_merge": "87087d9af012646bc893b11bcf58bed93cde40da",
+  "author": {
+    "name": "Partin, Greg D.",
+    "orcid": "0009-0004-0327-6528",
+    "affiliation": "Emergent Physics Lab"
+  }
+}
